@@ -641,6 +641,95 @@
         .rem-done{position:absolute;top:8px;right:8px;width:22px;height:22px;border:1px solid var(--bd);border-radius:6px;background:var(--bg-1);
             color:var(--grn,#16a34a);font-size:12px;cursor:pointer;line-height:1}
         .rem-done:hover{background:var(--grn-bg,#ecfdf3);border-color:var(--grn,#16a34a)}
+
+        /* ================= LOOK UPGRADE + WIDE MODALS (tuck-in branch) ================= */
+        :root{--sh:0 1px 2px rgba(16,24,40,.04),0 4px 14px rgba(16,24,40,.06);--sh-lg:0 12px 32px rgba(16,24,40,.12),0 32px 80px rgba(16,24,40,.10);
+            --tk:#7c3aed;--tk-bg:rgba(124,58,237,.07);--tk-bd:rgba(124,58,237,.28)}
+        body{background:radial-gradient(1200px 600px at 100% -10%,rgba(13,147,115,.05),transparent 60%),var(--bg-0)}
+        .header{backdrop-filter:saturate(1.4) blur(10px);background:rgba(255,255,255,.92)}
+        .toolbar{background:rgba(255,255,255,.96)}
+        .btn{border-radius:9px}
+        .btn-p{box-shadow:0 1px 2px rgba(13,147,115,.25),inset 0 1px 0 rgba(255,255,255,.15)}
+        .data-table tbody tr{transition:background 100ms}
+        /* modals: bigger, more room to read in both directions */
+        .mo{background:rgba(17,20,28,.38);backdrop-filter:blur(6px) saturate(1.2)}
+        .mo .modal{max-width:min(1040px,95vw)!important;max-height:94vh!important;border-radius:16px;box-shadow:var(--sh-lg)}
+        .mo .modal.modal-sm{max-width:min(560px,94vw)!important}
+        .mo .modal.modal-notes{max-width:none!important;max-height:none!important}
+        #huddlePrepModal .modal{max-width:min(1640px,97vw)!important;height:94vh}
+        .mh{padding:18px 26px;background:linear-gradient(180deg,var(--bg-1),var(--bg-2))}
+        .mh h2{font-size:18px;letter-spacing:-.01em}
+        .mb{padding:26px 28px}
+        .notes-modal-wrap{width:min(1680px,97vw);height:min(94vh,1180px);max-height:none;align-items:stretch;gap:14px}
+        .modal-notes{flex:1;min-width:0;width:auto;max-width:none;height:100%;max-height:none;border-radius:16px}
+        .notes-left{width:clamp(340px,32%,520px);padding:22px}
+        .notes-ta{font-size:15.5px;line-height:1.65}
+        .notes-list{padding:16px 20px}
+        .note-card{border-radius:12px}
+        .note-text{font-size:15px;line-height:1.65}
+        .side-panel{width:clamp(320px,25vw,440px);height:100%;max-height:none;border-radius:16px;box-shadow:var(--sh-lg)}
+        .side-tabs{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--bd);background:var(--bg-2);flex:none}
+        .side-tab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;font:inherit;font-size:13px;font-weight:700;
+            color:var(--t3);background:transparent;border:1px solid transparent;border-radius:9px;cursor:pointer;transition:all 120ms}
+        .side-tab:hover{color:var(--t1);background:var(--bg-1)}
+        .side-tab.on{color:var(--t1);background:var(--bg-1);border-color:var(--bd);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+        .side-tab.on.tk{color:var(--tk);border-color:var(--tk-bd)}
+        .side-tab .ic{width:15px;height:15px}
+        .side-tab .dot{width:7px;height:7px;border-radius:50%;background:var(--tk)}
+        .side-pane{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+        @media(max-width:1100px){.notes-modal-wrap{flex-direction:column;height:auto;max-height:96vh;overflow:auto}
+            .modal-notes{height:80vh}.side-panel{width:100%;height:auto;min-height:360px}}
+        /* today: cards */
+        .td-card{border-radius:14px;box-shadow:var(--sh);border-color:var(--bd)}
+        .td-card-h{background:linear-gradient(180deg,var(--bg-1),var(--bg-2))}
+        .td-row{transition:background 100ms}
+        .td-date{font-size:26px;letter-spacing:-.02em}
+        @media(min-width:1280px){.td-grid{grid-template-columns:1fr 1fr 1fr}}
+        /* tuck-in */
+        .td-card.tk .td-card-h{box-shadow:inset 3px 0 0 var(--tk)}
+        .td-card.tk .td-count{background:var(--tk-bg);color:var(--tk)}
+        .td-chip.tk{color:var(--tk)}
+        .td-chip.overdue{color:var(--red)}
+        .td-chip.done{color:var(--grn)}
+        .td-mini.td-tk{color:var(--tk);border-color:var(--tk-bd);background:var(--tk-bg)}
+        .tk-prog{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--t3);white-space:nowrap}
+        .tk-bar{width:46px;height:5px;border-radius:99px;background:var(--bg-3);overflow:hidden}
+        .tk-bar>i{display:block;height:100%;background:var(--tk);border-radius:99px}
+        .tk-pane{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+        .tk-top{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--tk-bd);background:var(--tk-bg);border-radius:12px}
+        .tk-top-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+        .tk-top label{font-size:11px;font-weight:750;color:var(--t3);text-transform:uppercase;letter-spacing:.05em}
+        .tk-top input[type=date]{padding:6px 9px;font:inherit;font-size:13.5px;border:1px solid var(--bd);border-radius:8px;background:var(--bg-1);color:var(--t1)}
+        .tk-status{font-size:12.5px;font-weight:700;color:var(--t2)}
+        .tk-status.overdue{color:var(--red)}
+        .tk-big-bar{height:7px;border-radius:99px;background:rgba(124,58,237,.14);overflow:hidden}
+        .tk-big-bar>i{display:block;height:100%;background:var(--tk);border-radius:99px;transition:width 200ms}
+        .tk-items{display:flex;flex-direction:column;gap:6px}
+        .tk-item{display:flex;align-items:flex-start;gap:11px;padding:11px 12px;border:1px solid var(--bd);border-radius:11px;background:var(--bg-1);cursor:pointer;transition:all 120ms;font-size:14.5px;line-height:1.45;color:var(--t1)}
+        .tk-item:hover{border-color:var(--tk-bd)}
+        .tk-item input{width:18px;height:18px;margin-top:1px;accent-color:var(--tk);flex:none;cursor:pointer}
+        .tk-item.on{background:var(--tk-bg);border-color:var(--tk-bd);color:var(--t2)}
+        .tk-item.on span{text-decoration:line-through;text-decoration-color:rgba(124,58,237,.45)}
+        .tk-empty{padding:18px;border:1px dashed var(--bd-h);border-radius:12px;font-size:13.5px;color:var(--t3);line-height:1.6;text-align:center}
+        .tk-edit textarea{width:100%;min-height:220px;padding:12px;font:inherit;font-size:14px;line-height:1.6;border:1px solid var(--bd);border-radius:10px;resize:vertical;outline:none}
+        .tk-edit textarea:focus{border-color:var(--tk);box-shadow:0 0 0 3px var(--tk-bg)}
+        .tk-edit p{font-size:12px;color:var(--t3);margin:6px 0 10px}
+        .tk-actions{display:flex;gap:8px;flex-wrap:wrap}
+        .btn-tk{background:var(--tk);border-color:var(--tk);color:#fff}
+        .btn-tk:hover{background:#6d28d9;border-color:#6d28d9;color:#fff}
+        .tk-last{font-size:12px;color:var(--t3)}
+        .note-tk-badge{display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:10.5px;font-weight:800;color:var(--tk);background:var(--tk-bg);border:1px solid var(--tk-bd);border-radius:999px;padding:1px 8px;vertical-align:1px}
+        .note-tuckin{border-left:3px solid var(--tk)}
+        .nf-tk input,.nf-tk select{border-color:var(--tk-bd)!important}
+        .nf-tk label{color:var(--tk)!important}
+        .tk-date-row{display:flex;align-items:center;gap:4px}
+        .tk-q{font:inherit;font-size:11px;font-weight:750;padding:5px 7px;border:1px solid var(--tk-bd);background:var(--tk-bg);color:var(--tk);border-radius:7px;cursor:pointer}
+        .tk-q:hover{background:var(--tk);color:#fff}
+        .tk-call{font-size:11.5px;font-weight:800;color:var(--tk);background:var(--tk-bg);border:1px solid var(--tk-bd);border-radius:999px;padding:1px 9px;white-space:nowrap}
+        .tk-call.big{font-size:14px;padding:3px 12px}
+        .tk-meta{font-size:13px;font-weight:600;color:var(--t2)}
+        .tk-aid-h{font-size:11px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:-6px}
+        .note-fields{flex-wrap:wrap;row-gap:10px}
     </style>
 </head>
 <body>
@@ -1105,7 +1194,10 @@
                 </div>
             </div>
         </div>
-        <div class="hints-panel" id="hintsPanel">
+        <div class="hints-panel side-panel" id="hintsPanel">
+            <div class="side-tabs" id="sideTabs"></div>
+            <div class="side-pane" id="tuckPane" style="display:none"></div>
+            <div class="side-pane" id="hintsPane">
             <div class="hints-panel-header"><span>Quick Reference</span><button class="btn btn-sm" onclick="App.showHintForm()">+ Add</button></div>
             <div class="hints-panel-body" id="hintsList"></div>
             <div class="hint-form" id="hintForm" style="display:none">
@@ -1119,6 +1211,7 @@
                     <button class="btn btn-sm" onclick="App.cancelHintForm()">Cancel</button>
                     <button class="btn btn-sm btn-p" onclick="App.saveHint()">Save</button>
                 </div>
+            </div>
             </div>
         </div>
     </div>
@@ -2018,7 +2111,7 @@ var App={
                 var m={id:id||String(self.nextMid++),memberId:memberId,
                     name:firstVal(rowObj,['Name','Member Name','Patient Name'])||(r[2]||'').trim(),
                     tier:firstVal(rowObj,['Tier','Metal Tier'])||(r[3]||'').trim(),
-                    nextCall:self.normalizeDate(firstVal(rowObj,['Next Call','NextCall'])||(r[4]||'').trim()),
+                    nextCall:self.normalizeDate(firstVal(rowObj,['Next Call','NextCall'])||((('Next Call' in rowObj)||('NextCall' in rowObj))?'':(r[4]||'').trim())),
                     callType:firstVal(rowObj,['Call Type','CallType'])||(r[5]||'').trim(),
                     cm:firstVal(rowObj,['Case Manager','CM','Care Manager'])||(r[6]||'').trim()};
                 var activeVal=self.activeCol>=0?(r[self.activeCol]||'').trim().toLowerCase():'';
@@ -2337,7 +2430,7 @@ var App={
     /* ===== TEAMS — same patients + shared notes; per-team work state (calls, reminders, huddle).
        Stored in the same CSV as namespaced columns "[Team X] <field>". ===== */
     activeTeam:'Team 1',
-    teamFields:function(){var base=['Next Call','Call Type','Reminder At','Reminder Note','Review During Daily','Daily Review Until'];
+    teamFields:function(){var base=['Next Call','Call Type','Reminder At','Reminder Note','Review During Daily','Daily Review Until','Tuck In Due Date','Tuck In Week Date','Tuck In Call','Tuck In Checks','Last Tuck In Date'];
         // never treat an already-namespaced "[Team X] ..." column (or bookkeeping columns) as a team field —
         // that is what produced "[Team 2] [Team 1] ..." columns doubling on every switch
         return base.concat(this.huddleHeaders||[]).filter(function(v,i,a){return v&&a.indexOf(v)===i&&v.charAt(0)!=='['&&v!=='Active Team'&&v!=='App Settings'})},
@@ -2454,6 +2547,175 @@ var App={
                 +'</div>';
         }).join('')+'</div>';
     },
+    /* ===== TUCK-IN CALLS — work like regular calls, per team, in the same CSV:
+       "Tuck In Call" (Initial, Call 1, Call 2, ...), "Tuck In Week Date" (Monday of the week it counts for),
+       "Tuck In Due Date" (the day to call; move it to today, tomorrow, anything), "Tuck In Checks" (ticked job-aid items),
+       "Last Tuck In Date". The job aid lives in the App Settings row (tuckChecklist). Notes are the patient's normal notes;
+       completing a tuck-in adds a note (noteKind=tuckin) and books the next call one week later. ===== */
+    TUCK_CALLS:['Initial','Call 1','Call 2','Call 3','Call 4','Call 5','Call 6'],
+    TUCK_AUTO_LAST:'Call 3',
+    _tdTkQuery:'',_sideTab:null,_tkEditing:false,
+    tuckChecklist:function(){var s=this.appSettings||{};return Array.isArray(s.tuckChecklist)?s.tuckChecklist.filter(function(x){return String(x||'').trim()}):[]},
+    tuckDue:function(m){return (m&&m.extra&&m.extra['Tuck In Due Date'])||''},
+    tuckWeek:function(m){return (m&&m.extra&&m.extra['Tuck In Week Date'])||''},
+    tuckCall:function(m){return (m&&m.extra&&m.extra['Tuck In Call'])||''},
+    tuckLast:function(m){return (m&&m.extra&&m.extra['Last Tuck In Date'])||''},
+    tuckActive:function(m){return !!(this.tuckDue(m)||this.tuckWeek(m))},
+    tuckChecks:function(m){var v=m&&m.extra&&m.extra['Tuck In Checks'];if(!v)return [];try{var a=JSON.parse(v);return Array.isArray(a)?a:[]}catch(e){return []}},
+    tuckProgress:function(m){var items=this.tuckChecklist(),c=this.tuckChecks(m),n=items.filter(function(it){return c.indexOf(it)!==-1}).length;return {done:n,total:items.length}},
+    isoAddDays:function(iso,n){var p=String(iso).split('-');var d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n));return d.toISOString().slice(0,10)},
+    isoDow:function(iso){var p=String(iso).split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay()},
+    weekStartISO:function(iso){return this.isoAddDays(iso,-((this.isoDow(iso)+6)%7))},          // Monday
+    weekEndISO:function(iso){return this.isoAddDays(this.weekStartISO(iso),6)},                  // Sunday
+    isoShort:function(iso){if(!iso)return '';var p=iso.split('-');var d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));
+        return d.toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'})+' '+(+p[1])+'/'+(+p[2])},
+    weekLabel:function(wk){if(!wk)return '';var thisWk=this.weekStartISO(this.pacificNowInput().slice(0,10));
+        var diff=Math.round((Date.parse(wk)-Date.parse(thisWk))/(7*86400000));
+        var rel=diff===0?'this week':diff===1?'next week':diff===-1?'last week':diff>1?'in '+diff+' weeks':(-diff)+' weeks ago';
+        var p=wk.split('-');return 'Week of '+(+p[1])+'/'+(+p[2])+' ('+rel+')'},
+    tuckState:function(m){if(!this.tuckActive(m))return '';var today=this.pacificNowInput().slice(0,10);
+        var due=this.tuckDue(m),wk=this.tuckWeek(m),ws=this.weekStartISO(today),we=this.weekEndISO(today);
+        if(due&&due<today)return 'overdue';
+        if(due===today)return 'today';
+        if(!due&&wk&&wk<ws)return 'overdue';
+        if((due&&due<=we)||(wk&&wk>=ws&&wk<=we))return 'week';
+        return 'later'},
+    tuckIsThisWeek:function(m){var s=this.tuckState(m);return s==='overdue'||s==='today'||s==='week'},
+    tuckDueLabel:function(m){var due=this.tuckDue(m),st=this.tuckState(m);
+        if(!due)return this.tuckWeek(m)?'No day set':'';
+        if(st==='overdue')return 'Overdue · '+this.isoShort(due);if(st==='today')return 'Today';return this.isoShort(due)},
+    tdTuckList:function(){var self=this;
+        var list=this.members.filter(function(m){return self.tuckIsThisWeek(m)});
+        list.sort(function(a,b){return String(self.tuckDue(a)||'9').localeCompare(String(self.tuckDue(b)||'9'))||String(a.name||'').localeCompare(String(b.name||''))});
+        return list},
+    tdTkMatches:function(){var self=this,q=(this._tdTkQuery||'').trim().toLowerCase();
+        if(!q)return this.tdTuckList();
+        return this.members.filter(function(m){return self.isRegularMember(m)&&(
+            String(m.name||'').toLowerCase().indexOf(q)!==-1||String(m.memberId||'').toLowerCase().indexOf(q)!==-1
+            ||String(m.cm||'').toLowerCase().indexOf(q)!==-1)})},
+    tdTkRows:function(){var self=this,q=(this._tdTkQuery||'').trim();
+        var list=this.tdTkMatches();
+        if(!list.length)return '<div class="td-empty">'+(q?'No matches in your members':'No tuck-in calls this week — search above to add a patient')+'</div>';
+        return list.map(function(m){var st=self.tuckState(m),on=self.tuckActive(m);
+            var pr=self.tuckProgress(m);
+            var sub=(m.cm?m.cm+' · ':'')+(m.memberId||'');
+            if(q&&on)sub+=' · tuck-in '+(self.tuckCall(m)||'')+' '+(self.tuckDue(m)||self.weekLabel(self.tuckWeek(m)));
+            var prog=pr.total&&on&&pr.done?'<span class="tk-prog"><span class="tk-bar"><i style="width:'+Math.round(pr.done/pr.total*100)+'%"></i></span>'+pr.done+'/'+pr.total+'</span>':'';
+            return '<div class="td-row" onclick="App.openTuckIn(\''+m.id+'\')">'
+                +'<div class="td-main"><div class="td-name">'+self.esc(m.name||m.memberId||'—')+'</div>'
+                +'<div class="td-sub">'+self.esc(sub)+'</div></div>'
+                +prog
+                +(on&&self.tuckCall(m)?'<span class="tk-call">'+self.esc(self.tuckCall(m))+'</span>':'')
+                +(on?'<span class="td-chip '+(st==='overdue'?'overdue':'tk')+'">'+self.esc(self.tuckDueLabel(m))+'</span>':'')
+                +'<button class="td-mini'+(on?'':' td-tk')+'" onclick="event.stopPropagation();App.tdSetTuck(\''+m.id+'\','+(on?'false':'true')+')">'+(on?'Remove':'+ Tuck-in')+'</button>'
+                +'</div>'}).join('')},
+    tdTkSearchInput:function(v){this._tdTkQuery=v||'';var el=document.getElementById('tdTkList');if(el)el.innerHTML=this.tdTkRows();
+        var c=document.getElementById('tdTkCount');if(c){var q=this._tdTkQuery.trim();
+            c.textContent=q?(this.tdTkMatches().length+' found'):String(this.tdTuckList().length)}},
+    clearTuck:function(m){if(!m.extra)return;['Tuck In Due Date','Tuck In Week Date','Tuck In Call','Tuck In Checks'].forEach(function(k){delete m.extra[k]})},
+    startTuck:function(m){var today=this.pacificNowInput().slice(0,10);m.extra=m.extra||{};
+        if(!this.tuckCall(m))m.extra['Tuck In Call']=this.TUCK_CALLS[0];
+        if(!this.tuckWeek(m))m.extra['Tuck In Week Date']=this.weekStartISO(today);
+        if(!this.tuckDue(m))m.extra['Tuck In Due Date']=today},
+    tdSetTuck:function(id,on){var m=this.members.find(function(x){return x.id===id});if(!m)return;
+        if(on)this.startTuck(m);else if(confirm('Remove '+(m.name||m.memberId)+' from tuck-in calls?\n\nNotes and past tuck-ins are kept.'))this.clearTuck(m);else return;
+        this.writeMemberCSV();this.afterTuckChange();
+        var s=document.getElementById('tdTkSearch');if(s&&this._tdTkQuery){s.focus();s.setSelectionRange(s.value.length,s.value.length)}},
+    afterTuckChange:function(){if(this.currentView==='today')this.renderToday();
+        var mo=document.getElementById('notesModal');if(mo&&mo.classList.contains('open')){this.renderSidePanel();this.syncTuckFields()}},
+    openTuckIn:function(id){this._sideTab='tuck';this.showNotesModal(id)},
+    notesMember:function(){var id=this.notesForId;return id?this.members.find(function(x){return x.memberId===id}):null},
+    /* fields row in the chart (next to Next Call / Call Type) */
+    tuckWeekOptions:function(sel){var today=this.pacificNowInput().slice(0,10),ws=this.weekStartISO(today),self=this,out=[],seen={};
+        for(var i=-4;i<=12;i++){out.push(this.isoAddDays(ws,i*7))}
+        if(sel&&out.indexOf(sel)===-1){out.push(sel);out.sort()}
+        return '<option value="">—</option>'+out.map(function(w){return '<option value="'+w+'"'+(w===sel?' selected':'')+'>'+self.esc(self.weekLabel(w))+'</option>'}).join('')},
+    tuckFieldsHtml:function(m){var self=this,call=this.tuckCall(m);
+        var calls=this.TUCK_CALLS.slice();if(call&&calls.indexOf(call)===-1)calls.push(call);
+        return '<div class="nf-group nf-tk"><label>Tuck-in Call</label><select id="nfTuckCall" onchange="App.tuckFieldChanged(\'call\',this.value)"><option value="">Not on tuck-in</option>'
+            +calls.map(function(c){return '<option'+(c===call?' selected':'')+'>'+self.esc(c)+'</option>'}).join('')+'</select></div>'
+            +'<div class="nf-group nf-tk"><label>Tuck-in Week</label><select id="nfTuckWeek" onchange="App.tuckFieldChanged(\'week\',this.value)">'+this.tuckWeekOptions(this.tuckWeek(m))+'</select></div>'
+            +'<div class="nf-group nf-tk"><label>Tuck-in Date</label><div class="tk-date-row"><input type="date" id="nfTuckDue" value="'+this.esc(this.tuckDue(m))+'" onchange="App.tuckFieldChanged(\'date\',this.value)">'
+            +'<button class="tk-q" onclick="App.tuckQuickDate(0)" title="Today">Today</button><button class="tk-q" onclick="App.tuckQuickDate(1)" title="Tomorrow">Tmrw</button></div></div>'},
+    syncTuckFields:function(){var m=this.notesMember();if(!m)return;var c=document.getElementById('nfTuckCall'),w=document.getElementById('nfTuckWeek'),d=document.getElementById('nfTuckDue');
+        if(c)c.value=this.tuckCall(m);if(w)w.innerHTML=this.tuckWeekOptions(this.tuckWeek(m));if(d)d.value=this.tuckDue(m)},
+    tuckFieldChanged:function(kind,v){var m=this.notesMember();if(!m)return;m.extra=m.extra||{};
+        if(kind==='call'){if(!v){if(!confirm('Take '+(m.name||m.memberId)+' off tuck-in calls?\n\nNotes and past tuck-ins are kept.')){this.syncTuckFields();return}this.clearTuck(m)}
+            else{m.extra['Tuck In Call']=v;this.startTuck(m)}}
+        else if(kind==='week'){if(v){m.extra['Tuck In Week Date']=v;
+                var due=this.tuckDue(m);if(!due||due<v||due>this.isoAddDays(v,6))m.extra['Tuck In Due Date']=this.isoAddDays(v,due?(this.isoDow(due)+6)%7:0);
+                if(!this.tuckCall(m))m.extra['Tuck In Call']=this.TUCK_CALLS[0]}
+            else delete m.extra['Tuck In Week Date']}
+        else if(kind==='date'){v=v?this.normalizeDate(v):'';if(v){m.extra['Tuck In Due Date']=v;if(!this.tuckWeek(m))m.extra['Tuck In Week Date']=this.weekStartISO(v);if(!this.tuckCall(m))m.extra['Tuck In Call']=this.TUCK_CALLS[0]}
+            else delete m.extra['Tuck In Due Date']}
+        this.writeMemberCSV();this.afterTuckChange()},
+    tuckQuickDate:function(n){this.tuckFieldChanged('date',this.isoAddDays(this.pacificNowInput().slice(0,10),n))},
+    /* right side of the chart: Tuck-in (job aid) | Quick Reference */
+    setSideTab:function(t){this._sideTab=t;this._tkEditing=false;this.renderSidePanel()},
+    renderSidePanel:function(){var m=this.notesMember();var tabs=document.getElementById('sideTabs');if(!tabs)return;
+        var t=this._sideTab||'hints',due=m&&this.tuckIsThisWeek(m);
+        tabs.innerHTML='<button class="side-tab tk'+(t==='tuck'?' on':'')+'" onclick="App.setSideTab(\'tuck\')">'
+            +'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'
+            +'Tuck-in Job Aid'+(due?'<span class="dot" title="Tuck-in this week"></span>':'')+'</button>'
+            +'<button class="side-tab'+(t==='hints'?' on':'')+'" onclick="App.setSideTab(\'hints\')">Quick Reference</button>';
+        document.getElementById('tuckPane').style.display=t==='tuck'?'':'none';
+        document.getElementById('hintsPane').style.display=t==='tuck'?'none':'';
+        if(t==='tuck')this.renderTuckPane()},
+    renderTuckPane:function(){var el=document.getElementById('tuckPane');if(!el)return;var m=this.notesMember(),self=this;
+        if(!m){el.innerHTML='<div class="tk-pane"><div class="tk-empty">No patient open</div></div>';return}
+        var items=this.tuckChecklist(),checks=this.tuckChecks(m),pr=this.tuckProgress(m),st=this.tuckState(m),on=this.tuckActive(m);
+        var stTxt=!on?'Not on tuck-in calls':st==='overdue'?'Overdue':st==='today'?'Due today':st==='week'?'This week':'Upcoming';
+        var html='<div class="tk-pane"><div class="tk-top">'
+            +'<div class="tk-top-row"><span class="tk-call big">'+this.esc(on?(this.tuckCall(m)||'Tuck-in'):'Tuck-in')+'</span>'
+            +'<span class="tk-status'+(st==='overdue'?' overdue':'')+'">'+stTxt+'</span></div>'
+            +(on?'<div class="tk-meta">'+(this.tuckWeek(m)?this.esc(this.weekLabel(this.tuckWeek(m))):'No week set')+(this.tuckDue(m)?' · call '+this.esc(this.isoShort(this.tuckDue(m))):'')+'</div>'
+                :'<div class="tk-actions"><button class="btn btn-sm btn-tk" onclick="App.startTuckFromPanel()">Start tuck-in calls (Initial, this week)</button></div>')
+            +(items.length&&on?'<div class="tk-top-row" style="gap:8px"><div class="tk-big-bar" style="flex:1"><i style="width:'+(pr.total?Math.round(pr.done/pr.total*100):0)+'%"></i></div><span class="tk-prog">'+pr.done+' of '+pr.total+'</span></div>':'')
+            +(this.tuckLast(m)?'<div class="tk-last">Last tuck-in: '+this.esc(this.tuckLast(m))+'</div>':'')
+            +'</div>';
+        if(this._tkEditing){
+            html+='<div class="tk-edit"><textarea id="tkEditTa" placeholder="One item per line, e.g.\nAny new symptoms since we last spoke?\nHave all medications been picked up?">'+this.esc(items.join('\n'))+'</textarea>'
+                +'<p>One item per line. The job aid is the same for every patient and is saved inside your CSV.</p>'
+                +'<div class="tk-actions"><button class="btn btn-sm" onclick="App.cancelTuckEdit()">Cancel</button><button class="btn btn-sm btn-tk" onclick="App.saveTuckChecklist()">Save job aid</button></div></div>';
+        }else if(!items.length){
+            html+='<div class="tk-empty">No job aid yet.<br>Add what you need to be sure to ask on every tuck-in call.</div>'
+                +'<div class="tk-actions"><button class="btn btn-sm btn-tk" onclick="App.editTuckChecklist()">Create job aid</button></div>';
+        }else{
+            html+='<div class="tk-aid-h">Job Aid</div><div class="tk-items">'+items.map(function(it,i){var ck=checks.indexOf(it)!==-1;
+                return '<label class="tk-item'+(ck?' on':'')+'"><input type="checkbox"'+(ck?' checked':'')+(on?'':' disabled')+' onchange="App.toggleTuckCheck('+i+',this.checked)"><span>'+self.esc(it)+'</span></label>'}).join('')+'</div>'
+                +'<div class="tk-actions">'+(on?'<button class="btn btn-sm btn-tk" onclick="App.completeTuckIn()">Complete '+this.esc(this.tuckCall(m)||'tuck-in')+'</button>':'')
+                +'<button class="btn btn-sm" onclick="App.editTuckChecklist()">Edit job aid</button>'
+                +(checks.length?'<button class="btn btn-sm" onclick="App.clearTuckChecks()">Clear ticks</button>':'')+'</div>';
+        }
+        el.innerHTML=html+'</div>'},
+    startTuckFromPanel:function(){var m=this.notesMember();if(!m)return;this.startTuck(m);this.writeMemberCSV();this.afterTuckChange()},
+    toggleTuckCheck:function(i,on){var m=this.notesMember();if(!m)return;var it=this.tuckChecklist()[i];if(it==null)return;
+        var c=this.tuckChecks(m).filter(function(x){return x!==it});if(on)c.push(it);
+        m.extra=m.extra||{};if(c.length)m.extra['Tuck In Checks']=JSON.stringify(c);else delete m.extra['Tuck In Checks'];
+        this.writeMemberCSV();this.afterTuckChange()},
+    clearTuckChecks:function(){var m=this.notesMember();if(!m)return;if(m.extra)delete m.extra['Tuck In Checks'];this.writeMemberCSV();this.afterTuckChange()},
+    editTuckChecklist:function(){this._tkEditing=true;this.renderTuckPane();var ta=document.getElementById('tkEditTa');if(ta)ta.focus()},
+    cancelTuckEdit:function(){this._tkEditing=false;this.renderTuckPane()},
+    saveTuckChecklist:function(){var ta=document.getElementById('tkEditTa');if(!ta)return;
+        var items=ta.value.split('\n').map(function(x){return x.trim()}).filter(function(x,i,a){return x&&a.indexOf(x)===i});
+        this.appSettings=this.appSettings||{};this.appSettings.tuckChecklist=items;
+        this._tkEditing=false;this.writeMemberCSV();this.afterTuckChange();this.toast('Job aid saved','success')},
+    completeTuckIn:function(){var m=this.notesMember();if(!m)return;var items=this.tuckChecklist(),c=this.tuckChecks(m);
+        if(items.length&&!c.length&&!confirm('Nothing on the job aid is ticked yet. Complete this tuck-in call anyway?'))return;
+        var call=this.tuckCall(m)||'Tuck-in',wk=this.tuckWeek(m);
+        var lines=['Tuck-in '+call+' completed'+(wk?' ('+this.weekLabel(wk).replace(/ \(.*\)$/,'')+')':'')];
+        items.forEach(function(it){lines.push((c.indexOf(it)!==-1?'✓ ':'✗ ')+it)});
+        var today=this.pacificNowInput().slice(0,10);
+        this.notes.push({id:String(this.nextNid++),memberId:m.memberId,ts:new Date().toISOString(),note:lines.join('\n'),kind:'tuckin'});
+        m.extra=m.extra||{};m.extra['Last Tuck In Date']=today;delete m.extra['Tuck In Checks'];
+        // book the next call one week later, like moving a regular call forward; stop after the last automatic call
+        var idx=this.TUCK_CALLS.indexOf(call),next=(idx!==-1&&call!==this.TUCK_AUTO_LAST&&idx<this.TUCK_CALLS.length-1)?this.TUCK_CALLS[idx+1]:'';
+        var msg;
+        if(next){var baseWk=wk||this.weekStartISO(today),nwk=this.isoAddDays(baseWk,7),due=this.tuckDue(m)||today;
+            m.extra['Tuck In Call']=next;m.extra['Tuck In Week Date']=nwk;m.extra['Tuck In Due Date']=this.isoAddDays(nwk,(this.isoDow(due)+6)%7);
+            msg=call+' done — '+next+' booked for '+this.isoShort(m.extra['Tuck In Due Date']);}
+        else{this.clearTuck(m);m.extra['Last Tuck In Date']=today;msg=call+' done — tuck-in calls finished';}
+        this.writeMemberCSV();this.renderNotesList();this.afterTuckChange();this.toast(msg,'success')},
     /* ===== TODAY VIEW ===== */
     _tdQuery:'',
     tdCallMatches:function(){var self=this,q=(this._tdQuery||'').trim().toLowerCase();
@@ -2532,6 +2794,12 @@ var App={
         if(dcPin.length){dcPin.sort(function(a,b){return String(self.remAt(b)).localeCompare(String(self.remAt(a)))});
             dueCalls=dcPin.concat(dueCalls.filter(function(m){return dcPin.indexOf(m)===-1}));}
         var pending=this.tdPendingList();
+        var tuckList=this.tdTuckList();
+        var tuckOver=tuckList.some(function(m){return self.tuckState(m)==='overdue'});
+        var tuckCard='<div class="td-card tk"><div class="td-card-h"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Tuck-in calls this week'
+            +'<input id="tdTkSearch" class="td-search" type="text" placeholder="Search to add…" value="'+this.esc(this._tdTkQuery||'')+'" oninput="App.tdTkSearchInput(this.value)">'
+            +'<span class="td-count" id="tdTkCount"'+(tuckOver?' style="background:var(--red-bg);color:var(--red)"':'')+'>'+tuckList.length+'</span></div>'
+            +'<div class="td-list" id="tdTkList">'+this.tdTkRows()+'</div></div>';
         function row(m,chip,chipCls,sub,click){
             return '<div class="td-row" onclick="'+click+'"><div class="td-main"><div class="td-name">'+self.esc(m.name||m.memberId||'—')+'</div>'
                 +'<div class="td-sub">'+self.esc(sub||'')+'</div></div>'
@@ -2560,6 +2828,7 @@ var App={
             +'<div class="td-hh-actions"><button class="btn btn-sm btn-p" onclick="App.tdOpenPrep()">'+this.icon('target')+' Huddle Prep ('+pending.length+')</button></div>'
             +'<div class="td-list" id="tdHhList">'+this.tdHhRows()+'</div></div>'
             +'</div>'
+            +'<div class="td-col">'+tuckCard+'</div>'
             +'<div class="td-col td-right-col">'+callsCard+'</div>'
             +'</div>';
     },
@@ -3380,6 +3649,7 @@ var App={
         }
         var reviewChecked=this.isDailyReviewActive(m)?' checked':'';
         document.getElementById('noteFields').innerHTML=dateFields+'<div class="nf-group"><label>Call Type</label><select id="nfCallType" onchange="App.updateFromNotes()"><option value="">Select...</option>'+opts+'</select></div>'
+            +this.tuckFieldsHtml(m)
             +'<div class="nf-group"><label>Review</label><label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--t2);text-transform:none;letter-spacing:0;font-weight:600"><input type="checkbox" id="nfDailyReview" onchange="App.updateDailyReviewFromNotes(this.checked)"'+reviewChecked+' style="width:15px;height:15px;accent-color:var(--acc)"> Review during Daily</label></div>';
         document.getElementById('noteInput').value='';
         document.getElementById('noteActionBtn').textContent='Add Note';
@@ -3388,6 +3658,8 @@ var App={
         var self=this;var groups=this.getHintGroups();
         Object.keys(groups).forEach(function(g){self.collapsedGroups[g]=true});
         this.renderHints();
+        if(!this._sideTab){var tst=this.tuckState(m);this._sideTab=this.tuckActive(m)?'tuck':'hints'}
+        this._tkEditing=false;this.renderSidePanel();
         document.getElementById('notesModal').classList.add('open');this.lockScroll();
         setTimeout(function(){document.getElementById('noteInput').focus()},50);
     },
@@ -3427,6 +3699,7 @@ var App={
         this.setDailyReview(m,checked);this.writeMemberCSV();this.render();this.toast(checked?'Added to Daily review':'Removed from Daily review','success');
     },
     hideNotesModal:function(){
+        this._sideTab=null;this._tkEditing=false;
         // Auto-save any text in the field before closing
         var ta=document.getElementById('noteInput');
         var text=ta?ta.value.trim():'';
@@ -3457,7 +3730,7 @@ var App={
         var list=this.getNotesFor(this.notesForId),self=this;
         var el=document.getElementById('notesList');
         if(!list.length){el.innerHTML='<div class="notes-empty">No notes yet.<br>Write one on the left.</div>';return}
-        el.innerHTML=list.map(function(n){var isCall=n.kind==='call';return '<div class="note-card'+(isCall?' note-call':'')+'" id="nc-'+n.id+'"><div class="note-head"><span class="note-time">'+self.fmtTime(n.ts)+(isCall?'<span class="note-call-badge">'+App.icon('phone')+(n.talk?App.fmtTalk(n.talk):'Call')+'</span>':'')+'</span><div><button class="note-edit" onclick="App.'+(isCall?'editCall':'editNote')+'(\''+n.id+'\')" title="Edit">&#9998;</button> <button class="note-del" onclick="App.deleteNote(\''+n.id+'\')" title="Delete">&times;</button></div></div><div class="note-text-wrap"><div class="note-text">'+self.esc(n.note)+'</div></div></div>'}).join('');
+        el.innerHTML=list.map(function(n){var isCall=n.kind==='call',isTk=n.kind==='tuckin';return '<div class="note-card'+(isCall?' note-call':'')+(isTk?' note-tuckin':'')+'" id="nc-'+n.id+'"><div class="note-head"><span class="note-time">'+self.fmtTime(n.ts)+(isCall?'<span class="note-call-badge">'+App.icon('phone')+(n.talk?App.fmtTalk(n.talk):'Call')+'</span>':'')+(isTk?'<span class="note-tk-badge">Tuck-in</span>':'')+'</span><div><button class="note-edit" onclick="App.'+(isCall?'editCall':'editNote')+'(\''+n.id+'\')" title="Edit">&#9998;</button> <button class="note-del" onclick="App.deleteNote(\''+n.id+'\')" title="Delete">&times;</button></div></div><div class="note-text-wrap"><div class="note-text">'+self.esc(n.note)+'</div></div></div>'}).join('');
     },
     showDeleteModal:function(id){this.delId=id;var m=this.members.find(function(x){return x.id===id});document.getElementById('delName').textContent=m?m.name:'this member';document.getElementById('deleteModal').classList.add('open');this.lockScroll()},
     hideDeleteModal:function(){document.getElementById('deleteModal').classList.remove('open');this.unlockScroll();this.delId=null},
@@ -5259,7 +5532,14 @@ var App={
 
     copyId:function(){var id=document.getElementById('nidText').textContent;navigator.clipboard.writeText(id).then(function(){App.toast('Copied','success')}).catch(function(){App.toast('Copy failed','danger')})},
     copyText:function(text){navigator.clipboard.writeText(text).then(function(){App.toast('Copied','success')}).catch(function(){App.toast('Copy failed','danger')})},
-    toast:function(msg,type){var el=document.createElement('div');el.className='toast toast-'+(type||'info');el.textContent=msg;document.getElementById('toasts').appendChild(el);setTimeout(function(){el.classList.add('out');setTimeout(function(){el.remove()},200)},2500)},
+    toast:function(msg,type){var box=document.getElementById('toasts');if(!box)return;
+        // same message (ignoring the time in it) refreshes the existing toast instead of stacking a new one
+        var key=(type||'info')+'|'+String(msg).replace(/\d{1,2}:\d{2}(:\d{2})?\s*(AM|PM)?/gi,'');
+        var el=null;Array.prototype.forEach.call(box.children,function(c){if(c._key===key&&!c.classList.contains('out'))el=c});
+        if(!el){el=document.createElement('div');el._key=key;el.className='toast toast-'+(type||'info');box.appendChild(el)}
+        el.textContent=msg;clearTimeout(el._t);
+        while(box.children.length>4){box.removeChild(box.firstChild)}
+        el._t=setTimeout(function(){el.classList.add('out');setTimeout(function(){el.remove()},200)},2500)},
 
     bindDrop:function(){
         var self=this;
