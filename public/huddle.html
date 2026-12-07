@@ -742,6 +742,16 @@
         .tk-imp-preview{font-size:13px;color:var(--t2);line-height:1.7;padding:12px 14px;border-radius:10px;background:var(--bg-2);border:1px solid var(--bd)}
         .tk-imp-total{font-weight:800;color:var(--t1)}
         .tk-imp-skip{color:var(--t3);font-size:12px}
+        /* note call-type colors: one per type */
+        .note-ct-tag{display:inline-flex;align-items:center;margin-left:8px;font-family:var(--font);font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 9px;vertical-align:1px;border:1px solid;white-space:nowrap;letter-spacing:.01em}
+        .note-card.note-ct,.note-card.note-call.note-ct{border-left:3px solid var(--ctc)!important}
+        .ct-urgent{--ctc:#dc2626}.note-ct-tag.ct-urgent{color:#b91c1c;background:#fef2f2;border-color:#fecaca}
+        .ct-toc{--ctc:#2563eb}.note-ct-tag.ct-toc{color:#1d4ed8;background:#eff6ff;border-color:#bfdbfe}
+        .ct-tocfu{--ctc:#0891b2}.note-ct-tag.ct-tocfu{color:#0e7490;background:#ecfeff;border-color:#a5f3fc}
+        .ct-icp{--ctc:#d97706}.note-ct-tag.ct-icp{color:#b45309;background:#fffbeb;border-color:#fde68a}
+        .ct-hra{--ctc:#16a34a}.note-ct-tag.ct-hra{color:#15803d;background:#f0fdf4;border-color:#bbf7d0}
+        .ct-icphra{--ctc:#db2777}.note-ct-tag.ct-icphra{color:#be185d;background:#fdf2f8;border-color:#fbcfe8}
+        .ct-other{--ctc:#64748b}.note-ct-tag.ct-other{color:#475569;background:#f8fafc;border-color:#cbd5e1}
         .tk-mini-row{display:flex;align-items:center;gap:8px;min-height:36px}
         .tk-toggle{display:flex!important;align-items:center;gap:7px;font-size:12px!important;color:var(--t2)!important;text-transform:none!important;letter-spacing:0!important;font-weight:600!important;cursor:pointer}
         .tk-toggle input{width:15px;height:15px;accent-color:var(--tk)}
@@ -1896,7 +1906,7 @@ var TIER_ORDER={Gold:0,Silver:1,Bronze:2,Copper:3,Steel:4};
 var HUDDLE_ID_COLS=['Huddle Member ID','Huddle Name','Huddle PCP','Huddle Case Manager','Huddle Tier'];
 var HUDDLE_COLS=['Huddle Status','Times Discussed','Last Discussed','Huddle Notes'];
 var HUDDLE_PREP_COLS=['Prep Age','Prep Sex','Prep Plan','Prep Last HRA Date','Prep HRA Due Date','Prep Primary Provider','Prep Attributed Provider','Prep History','Prep Care Plan','Prep Missed Appointments 12M','Prep Most Recent Appointment','Prep ER Visits 12M','Prep IP Admissions 12M','Prep Most Recent ER/IP','Prep Recent Authorizations','Prep Appointments','Prep Admissions','Prep Assigned Tasks','Prep Custom Rows','Prep Date','Prep Date History','Prep Last Readout','Prep Last Prepared Date','Prep Notes'];
-var MEMBER_COL_DEFAULTS=['ID','Member ID','Name','PCP','Case Manager','Tier','Call Type','Next Call','Review During Daily','Daily Review Until','active','hintTitle','hintLabel','hint','noteMemberID','noteTimestamp','note','noteKind','noteTalkSeconds'];
+var MEMBER_COL_DEFAULTS=['ID','Member ID','Name','PCP','Case Manager','Tier','Call Type','Next Call','Review During Daily','Daily Review Until','active','hintTitle','hintLabel','hint','noteMemberID','noteTimestamp','note','noteKind','noteTalkSeconds','noteCallType'];
 function normHeader(h){return String(h||'').trim().toLowerCase().replace(/\s+/g,' ')}
 function isHuddleCol(h){var n=normHeader(h);return n.indexOf('prep ')===0||n==='huddle member id'||n==='huddle name'||n==='huddle pcp'||n==='huddle case manager'||n==='huddle tier'||n==='huddle status'||n==='times discussed'||n==='last discussed'||n==='huddle notes'}
 function uniqPush(arr,v){if(v!=null&&String(v).trim()&&arr.indexOf(v)===-1)arr.push(v)}
@@ -2039,6 +2049,7 @@ var App={
                 if(nh==='notetimestamp')vals[i]=n.ts;
                 if(nh==='note')vals[i]=n.note;
                 if(nh==='notekind')vals[i]=n.kind||'';
+                if(nh==='notecalltype')vals[i]=n.ctype||'';
                 if(nh==='notetalkseconds')vals[i]=n.talk||'';
             });
             csv+=vals.map(csvF).join(',')+'\n';
@@ -2136,12 +2147,13 @@ var App={
         // Find hint column indexes
         this.hintTitleCol=-1;this.hintLabelCol=-1;this.hintCol=-1;
         // Find note column indexes
-        this.noteMemberIdCol=-1;this.noteTimestampCol=-1;this.noteCol=-1;this.activeCol=-1;this.settingsCol=-1;this.noteKindCol=-1;this.noteTalkCol=-1;
+        this.noteMemberIdCol=-1;this.noteTimestampCol=-1;this.noteCol=-1;this.activeCol=-1;this.settingsCol=-1;this.noteKindCol=-1;this.noteTalkCol=-1;this.noteCallTypeCol=-1;
         this.appSettings={};
         for(var c=0;c<headers.length;c++){
             var lc=headers[c].toLowerCase();
             if(lc==='app settings')this.settingsCol=c;
             if(lc==='notekind')this.noteKindCol=c;
+            if(lc==='notecalltype')this.noteCallTypeCol=c;
             if(lc==='notetalkseconds')this.noteTalkCol=c;
             if(lc==='hinttitle')this.hintTitleCol=c;
             if(lc==='hintlabel')this.hintLabelCol=c;
@@ -2170,6 +2182,7 @@ var App={
                 var nObj={id:id,memberId:noteMid,ts:ts,note:noteText};
                 var nk=self.noteKindCol>=0?(r[self.noteKindCol]||'').trim():'';if(nk)nObj.kind=nk;
                 var nt=self.noteTalkCol>=0?(r[self.noteTalkCol]||'').trim():'';if(nt)nObj.talk=nt;
+                var nct=self.noteCallTypeCol>=0?(r[self.noteCallTypeCol]||'').trim():'';if(nct)nObj.ctype=nct;
                 self.notes.push(nObj);
             }else if(memberId||hasHuddleData){
                 var m={id:id||String(self.nextMid++),memberId:memberId,
@@ -2258,7 +2271,7 @@ var App={
             this.editingNoteId=null;
         }else{
             // Add new note
-            this.notes.push({id:String(this.nextNid++),memberId:this.notesForId,ts:new Date().toISOString(),note:text});
+            this.notes.push({id:String(this.nextNid++),memberId:this.notesForId,ts:new Date().toISOString(),note:text,ctype:App.noteTypeNow()});
             this.writeNoteCSV();
             this.toast('Note added & saved','success');
         }
@@ -2611,6 +2624,18 @@ var App={
                 +'</div>';
         }).join('')+'</div>';
     },
+    /* ===== NOTE CALL TYPE — each note keeps the call type the patient had when it was saved; one color per type ===== */
+    noteTypeNow:function(){var id=this.notesForId,m=id?this.members.find(function(x){return x.memberId===id}):null;return m?String(m.callType||'').trim():''},
+    noteTypeFamily:function(t){var s=String(t||'').toLowerCase().replace(/\s+/g,' ').trim();if(!s)return '';
+        if(s.indexOf('urgent')===0)return 'urgent';
+        if(s.indexOf('icp hra')===0||s==='icp/hra')return 'icphra';
+        if(s.indexOf('toc f')===0||s.indexOf('toc follow')===0)return 'tocfu';
+        if(s.indexOf('toc')===0)return 'toc';
+        if(s.indexOf('icp')===0)return 'icp';
+        if(s.indexOf('hra')===0)return 'hra';
+        return 'other'},
+    noteTypeTag:function(n){if(!n||!n.ctype)return '';var f=this.noteTypeFamily(n.ctype);
+        return '<span class="note-ct-tag ct-'+f+'" title="Call type when this note was saved">'+this.esc(n.ctype)+'</span>'},
     /* ===== TUCK-IN CALLS — work like regular calls, per team, in the same CSV:
        "Tuck In Call" (Initial, Call 1, Call 2, ...), "Tuck In Week Date" (Monday of the week it counts for),
        "Tuck In Due Date" (the day to call; move it to today, tomorrow, anything), "Tuck In Checks" (ticked job-aid items),
@@ -3198,7 +3223,7 @@ var App={
             if(n){n.ts=ts;n.talk=talk;n.note=text;n.kind='call'}
             this.toast('Call updated','success');
         }else{
-            this.notes.push({id:String(this.nextNid++),memberId:this.notesForId,ts:ts,note:text,kind:'call',talk:talk});
+            this.notes.push({id:String(this.nextNid++),memberId:this.notesForId,ts:ts,note:text,kind:'call',talk:talk,ctype:App.noteTypeNow()});
             this.toast('Call logged'+(talk?' \u00B7 '+this.fmtTalk(talk):''),'success');
         }
         this.writeNoteCSV();this.hideCallModal();this.renderNotesList();this.render();
@@ -3367,7 +3392,7 @@ var App={
     // empty columns that are safe to drop: not built-in member/note/huddle/team columns
     droppableEmptyCols:function(colList){
         var core=['id','member id','name','tier','next call','call type','case manager','cm','active','notememberid','notetimestamp','note','app settings','active team',
-            'hinttitle','hintlabel','hint','review during daily','daily review until','reminder at','reminder note','notekind','notetalkseconds'];
+            'hinttitle','hintlabel','hint','review during daily','daily review until','reminder at','reminder note','notekind','notetalkseconds','notecalltype'];
         return colList.filter(function(c){return !c.filled&&c.name!=='Note (rows)'}).map(function(c){return c.name})
             .filter(function(h){var lc=h.toLowerCase();return core.indexOf(lc)===-1&&!isHuddleCol(h)&&HUDDLE_PREP_COLS.indexOf(h)===-1&&HUDDLE_COLS.indexOf(h)===-1&&HUDDLE_ID_COLS.indexOf(h)===-1&&lc.indexOf('[team ')!==0});
     },
@@ -3900,7 +3925,7 @@ var App={
                 var i=this.notes.findIndex(function(x){return x.id===App.editingNoteId});
                 if(i!==-1){this.notes[i].note=text;this.notes[i].ts=new Date().toISOString();this.writeNoteCSV();this.toast('Note updated','success')}
             }else{
-                this.notes.push({id:String(this.nextNid++),memberId:this.notesForId,ts:new Date().toISOString(),note:text});
+                this.notes.push({id:String(this.nextNid++),memberId:this.notesForId,ts:new Date().toISOString(),note:text,ctype:App.noteTypeNow()});
                 this.writeNoteCSV();this.toast('Note saved','success');
             }
             ta.value='';
@@ -3922,7 +3947,7 @@ var App={
         var list=this.getNotesFor(this.notesForId),self=this;
         var el=document.getElementById('notesList');
         if(!list.length){el.innerHTML='<div class="notes-empty">No notes yet.<br>Write one on the left.</div>';return}
-        el.innerHTML=list.map(function(n){var isCall=n.kind==='call',isTk=n.kind==='tuckin';return '<div class="note-card'+(isCall?' note-call':'')+(isTk?' note-tuckin':'')+'" id="nc-'+n.id+'"><div class="note-head"><span class="note-time">'+self.fmtTime(n.ts)+(isCall?'<span class="note-call-badge">'+App.icon('phone')+(n.talk?App.fmtTalk(n.talk):'Call')+'</span>':'')+(isTk?'<span class="note-tk-badge">Tuck-in</span>':'')+'</span><div><button class="note-edit" onclick="App.'+(isCall?'editCall':'editNote')+'(\''+n.id+'\')" title="Edit">&#9998;</button> <button class="note-del" onclick="App.deleteNote(\''+n.id+'\')" title="Delete">&times;</button></div></div><div class="note-text-wrap"><div class="note-text">'+self.esc(n.note)+'</div></div></div>'}).join('');
+        el.innerHTML=list.map(function(n){var isCall=n.kind==='call',isTk=n.kind==='tuckin',ctf=(!isTk&&n.ctype)?self.noteTypeFamily(n.ctype):'';return '<div class="note-card'+(isCall?' note-call':'')+(isTk?' note-tuckin':'')+(ctf?' note-ct ct-'+ctf:'')+'" id="nc-'+n.id+'"><div class="note-head"><span class="note-time">'+self.fmtTime(n.ts)+(isCall?'<span class="note-call-badge">'+App.icon('phone')+(n.talk?App.fmtTalk(n.talk):'Call')+'</span>':'')+(isTk?'<span class="note-tk-badge">Tuck-in</span>':'')+(isTk?'':self.noteTypeTag(n))+'</span><div><button class="note-edit" onclick="App.'+(isCall?'editCall':'editNote')+'(\''+n.id+'\')" title="Edit">&#9998;</button> <button class="note-del" onclick="App.deleteNote(\''+n.id+'\')" title="Delete">&times;</button></div></div><div class="note-text-wrap"><div class="note-text">'+self.esc(n.note)+'</div></div></div>'}).join('');
     },
     showDeleteModal:function(id){this.delId=id;var m=this.members.find(function(x){return x.id===id});document.getElementById('delName').textContent=m?m.name:'this member';document.getElementById('deleteModal').classList.add('open');this.lockScroll()},
     hideDeleteModal:function(){document.getElementById('deleteModal').classList.remove('open');this.unlockScroll();this.delId=null},
@@ -6240,7 +6265,7 @@ var App={
                     var nmid=String(r[0]||'').trim();
                     var ts=String(r[1]||'').trim();
                     var note=String(r[2]||'').trim();
-                    if(nmid&&note){var xo={id:String(i+1),memberId:nmid,ts:ts,note:note};var xk=String(r[3]||'').trim(),xt=String(r[4]||'').trim();if(xk)xo.kind=xk;if(xt)xo.talk=xt;self.notes.push(xo)}
+                    if(nmid&&note){var xo={id:String(i+1),memberId:nmid,ts:ts,note:note};var xk=String(r[3]||'').trim(),xt=String(r[4]||'').trim(),xc=String(r[5]||'').trim();if(xk)xo.kind=xk;if(xt)xo.talk=xt;if(xc)xo.ctype=xc;self.notes.push(xo)}
                 });
                 var nmx=0;self.notes.forEach(function(n){var v=parseInt(n.id);if(!isNaN(v)&&v>nmx)nmx=v});self.nextNid=nmx+1;
             }
@@ -6289,8 +6314,8 @@ var App={
         if(!this.xlMode||!this.excelWb)return Promise.resolve();
         var map=this.xlMap||this.getXlMap();
         if(map.noteSheet<0)return Promise.resolve();
-        var aoa=[['Member ID','Timestamp','Note','Kind','Talk Seconds']];
-        this.notes.forEach(function(n){aoa.push([n.memberId,n.ts,n.note,n.kind||'',n.talk||''])});
+        var aoa=[['Member ID','Timestamp','Note','Kind','Talk Seconds','Call Type']];
+        this.notes.forEach(function(n){aoa.push([n.memberId,n.ts,n.note,n.kind||'',n.talk||'',n.ctype||''])});
         var nws=XLSX.utils.aoa_to_sheet(aoa);
         this.excelWb.Sheets[this.excelWb.SheetNames[map.noteSheet]]=nws;
         return this.saveExcelFile();
