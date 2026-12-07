@@ -730,6 +730,18 @@
         .tk-meta{font-size:13px;font-weight:600;color:var(--t2)}
         .tk-aid-h{font-size:11px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:-6px}
         .note-fields{flex-wrap:wrap;row-gap:10px}
+        .tk-imp-box{border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin-bottom:16px;background:var(--bg-1)}
+        .tk-imp-h{font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px}
+        .tk-imp-opt{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border:1px solid var(--bd);border-radius:10px;margin-bottom:6px;cursor:pointer;font-size:13px;color:var(--t2);line-height:1.45}
+        .tk-imp-opt:has(input:checked){border-color:var(--tk-bd);background:var(--tk-bg)}
+        .tk-imp-opt input{accent-color:var(--tk);margin-top:3px;flex:none}
+        .tk-imp-opt b{color:var(--t1)}
+        .tk-imp-none{color:var(--t3);font-size:12px}
+        .tk-imp-preview{font-size:13px;color:var(--t2);line-height:1.7;padding:12px 14px;border-radius:10px;background:var(--bg-2);border:1px solid var(--bd)}
+        .tk-imp-total{font-weight:800;color:var(--t1)}
+        .tk-imp-skip{color:var(--t3);font-size:12px}
+        .fchip.on{background:rgba(13,147,115,.14);border-color:var(--acc);color:var(--acc-h);font-weight:700;box-shadow:0 0 0 1px var(--acc) inset}
+        .fchip.on::before{content:"\2713";font-weight:800}
     </style>
 </head>
 <body>
@@ -1305,6 +1317,7 @@
             <p style="color:var(--t2);font-size:13px;margin-bottom:4px">What are you importing?</p>
             <button class="btn btn-p" style="width:100%;padding:12px" onclick="App.pickImportType('members')">Members</button>
             <button class="btn btn-p" style="width:100%;padding:12px" onclick="App.pickImportType('huddle')">High-Risk Huddle</button>
+            <button class="btn btn-p" style="width:100%;padding:12px;background:var(--tk);border-color:var(--tk)" onclick="App.pickImportType('tuck')">Tuck-in Calls</button>
             <button class="btn btn-p" style="width:100%;padding:12px" onclick="App.pickImportType('notes')">Notes</button>
             <button class="btn btn-p" style="width:100%;padding:12px" onclick="App.pickImportType('hints')">Quick Reference</button>
         </div>
@@ -1376,12 +1389,42 @@
             </div>
             <div id="huddleImpPreview" style="margin-top:14px;font-size:12px;color:var(--t3)"></div>
         </div>
+        <!-- TUCK-IN IMPORT -->
+        <div class="mb import-panel" id="impPanelTuck" style="display:none;flex:1;overflow-y:auto">
+            <p style="color:var(--t2);font-size:13px;margin-bottom:14px">Put patients from this CSV on tuck-in calls. Patients already in your list are matched by Member ID (or by name when there is no ID); new ones are added. Nothing else in your file changes.</p>
+            <div id="tkImpMappings" class="fg" style="margin-bottom:16px"></div>
+            <div class="tk-imp-box">
+                <div class="tk-imp-h">Which patients</div>
+                <label class="tk-imp-opt"><input type="radio" name="tkImpMode" value="notTuck" checked onchange="App.tkImpUpdate()"><span><b>Not already on tuck-in</b> — add new patients and start tuck-in for existing ones that aren't on it. Anyone already on tuck-in is left alone.</span></label>
+                <label class="tk-imp-opt"><input type="radio" name="tkImpMode" value="newOnly" onchange="App.tkImpUpdate()"><span><b>Only new patients</b> — only patients who aren't in your list yet.</span></label>
+                <label class="tk-imp-opt"><input type="radio" name="tkImpMode" value="all" onchange="App.tkImpUpdate()"><span><b>All rows</b> — everyone in the file, including resetting anyone already on tuck-in to the call, week and date below.</span></label>
+            </div>
+            <div class="tk-imp-box">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                    <div class="tk-imp-h" style="margin:0">Filters</div>
+                    <button class="btn btn-sm" onclick="App.tkImpAddFilter()">+ Add Filter</button>
+                </div>
+                <div id="tkImpFilters"></div>
+            </div>
+            <div class="tk-imp-box">
+                <div class="tk-imp-h">Set on imported patients</div>
+                <div class="fg">
+                    <div class="fi"><label>Tuck-in Call</label><select id="tkImpCall" onchange="App.tkImpUpdate()"></select></div>
+                    <div class="fi"><label>Tuck-in Week</label><select id="tkImpWeek" onchange="App.tkImpUpdate()"></select></div>
+                    <div class="fi"><label>Tuck-in Date</label><input type="date" id="tkImpDate" onchange="App.tkImpUpdate()"></div>
+                    <div class="fi"><label>Or date from column</label><select id="tkImpDateCol" onchange="App.tkImpUpdate()"></select></div>
+                </div>
+                <p style="color:var(--t3);font-size:11.5px;margin-top:8px">With a date column, each patient gets that row's date and its week; rows with no date use the date above.</p>
+            </div>
+            <div id="tkImpPreview" class="tk-imp-preview"></div>
+        </div>
         <div class="mf">
             <button class="btn" onclick="App.hideImportModal()">Cancel</button>
             <button class="btn btn-p" id="impBtnMembers" onclick="App.runImport()">Import Members</button>
             <button class="btn btn-p" id="impBtnNotes" style="display:none" onclick="App.runNoteImport()">Import Notes</button>
             <button class="btn btn-p" id="impBtnHints" style="display:none" onclick="App.runHintImport()">Import Hints</button>
             <button class="btn btn-p" id="impBtnHuddle" style="display:none" onclick="App.runHuddleImport()">Import Huddle</button>
+            <button class="btn btn-p btn-tk" id="impBtnTuck" style="display:none" onclick="App.runTuckImport()">Import Tuck-in</button>
         </div>
     </div>
 </div>
@@ -2716,6 +2759,116 @@ var App={
             msg=call+' done — '+next+' booked for '+this.isoShort(m.extra['Tuck In Due Date']);}
         else{this.clearTuck(m);m.extra['Last Tuck In Date']=today;msg=call+' done — tuck-in calls finished';}
         this.writeMemberCSV();this.renderNotesList();this.afterTuckChange();this.toast(msg,'success')},
+    /* ===== TUCK-IN IMPORT — same CSV mapping/filter idea as Members, writes only tuck-in fields (+ adds new patients) ===== */
+    tkImpCols:null,tkImpRows:null,tkImpFilterN:0,
+    showTuckImportModal:function(){var self=this,cols=this.tkImpCols;
+        document.getElementById('importTitle').textContent='Import Tuck-in Calls';
+        document.querySelectorAll('#importModal .import-panel').forEach(function(p){p.style.display='none'});
+        document.querySelectorAll('#importModal .mf .btn-p').forEach(function(b){b.style.display='none'});
+        document.getElementById('impPanelTuck').style.display='';document.getElementById('impBtnTuck').style.display='';
+        var saved={};try{saved=JSON.parse(localStorage.getItem('mm_tuck_import')||'{}')||{}}catch(e){}
+        function guess(key,hints){var byName=saved[key];var idx=-1;
+            if(byName)cols.forEach(function(c,i){if(idx===-1&&c===byName)idx=i});
+            if(idx===-1)cols.forEach(function(c,i){var cl=c.toLowerCase();if(idx===-1&&hints.some(function(h){return cl===h||cl.indexOf(h)>-1}))idx=i});
+            return idx}
+        function sel(key,label,hints,skipLabel){var best=guess(key,hints);
+            return '<div class="fi"><label>'+label+'</label><select id="tkImp_'+key+'" onchange="App.tkImpUpdate()"><option value="-1">'+(skipLabel||'-- Skip --')+'</option>'
+                +cols.map(function(c,i){return '<option value="'+i+'"'+(i===best?' selected':'')+'>'+self.esc(c)+'</option>'}).join('')+'</select></div>'}
+        document.getElementById('tkImpMappings').innerHTML=
+            sel('memberId','Member ID',['member id','memberid','member_id','hicn','subscriber'])
+            +sel('name','Member Name',['member name','patient name','full name','name','patient'])
+            +sel('cm','CM',['case manager','care manager','cm'])
+            +sel('tier','Metal Tier',['metal tier','tier','metal']);
+        var today=this.pacificNowInput().slice(0,10);
+        document.getElementById('tkImpCall').innerHTML=this.TUCK_CALLS.map(function(c,i){return '<option'+(i===0?' selected':'')+'>'+self.esc(c)+'</option>'}).join('');
+        document.getElementById('tkImpWeek').innerHTML=this.tuckWeekOptions(this.weekStartISO(today));
+        document.getElementById('tkImpDate').value=today;
+        document.getElementById('tkImpDateCol').innerHTML='<option value="-1">-- None (use the date above) --</option>'
+            +cols.map(function(c,i){return '<option value="'+i+'">'+self.esc(c)+'</option>'}).join('');
+        document.querySelector('input[name=tkImpMode][value=notTuck]').checked=true;
+        this.tkImpFilterN=0;document.getElementById('tkImpFilters').innerHTML='<div class="tk-imp-none">No filters — every row is considered</div>';
+        this.tkImpUpdate();
+        document.getElementById('importModal').classList.add('open');this.lockScroll()},
+    tkImpAddFilter:function(){var self=this,box=document.getElementById('tkImpFilters');
+        if(this.tkImpFilterN===0)box.innerHTML='';
+        var fid='tkf_'+(this.tkImpFilterN++),div=document.createElement('div');div.className='filter-row tk-filter-row';div.id=fid;
+        div.innerHTML='<div class="filter-header"><select onchange="App.tkImpFilterChips(\''+fid+'\',this.value)"><option value="-1">Select column...</option>'
+            +this.tkImpCols.map(function(c,i){return '<option value="'+i+'">'+self.esc(c)+'</option>'}).join('')
+            +'</select><button class="filter-remove" onclick="App.tkImpRemoveFilter(\''+fid+'\')">&times;</button></div><div class="filter-chips"></div>';
+        box.appendChild(div)},
+    tkImpRemoveFilter:function(fid){var el=document.getElementById(fid);if(el)el.remove();var box=document.getElementById('tkImpFilters');
+        if(!box.children.length){box.innerHTML='<div class="tk-imp-none">No filters — every row is considered</div>';this.tkImpFilterN=0}
+        this.tkImpUpdate()},
+    tkImpFilterChips:function(fid,colIdx){colIdx=parseInt(colIdx,10);var chips=document.querySelector('#'+fid+' .filter-chips'),self=this;
+        if(colIdx===-1){chips.innerHTML='';this.tkImpUpdate();return}
+        var vals={};this.tkImpRows.forEach(function(r){var v=(r[colIdx]||'').trim();if(v)vals[v]=(vals[v]||0)+1});
+        chips.innerHTML=Object.keys(vals).sort().map(function(v){
+            return '<label class="fchip"><input type="checkbox" value="'+self.esc(v)+'" onchange="this.parentElement.classList.toggle(\'on\',this.checked);App.tkImpUpdate()"> '+self.esc(v)+' <span style="opacity:.5">('+vals[v]+')</span></label>'}).join('');
+        this.tkImpUpdate()},
+    tkImpFiltered:function(){var rows=this.tkImpRows;
+        document.querySelectorAll('#tkImpFilters .tk-filter-row').forEach(function(fr){var ci=parseInt(fr.querySelector('select').value,10);if(ci===-1)return;
+            var ok={},n=0;fr.querySelectorAll('input:checked').forEach(function(cb){ok[cb.value]=true;n++});if(!n)return;
+            rows=rows.filter(function(r){return ok[(r[ci]||'').trim()]})});
+        return rows},
+    tkImpIdx:function(k){var el=document.getElementById('tkImp_'+k);return el?parseInt(el.value,10):-1},
+    tkImpPlan:function(){var self=this,mode=(document.querySelector('input[name=tkImpMode]:checked')||{}).value||'notTuck';
+        var mi=this.tkImpIdx('memberId'),ni=this.tkImpIdx('name'),di=parseInt(document.getElementById('tkImpDateCol').value,10);
+        var all=this.tkImpRows,rows=this.tkImpFiltered(),seen={};
+        var plan={add:[],start:[],reset:[],skipOn:0,skipExisting:0,skipBlank:0,dup:0,filtered:all.length-rows.length,mode:mode};
+        rows.forEach(function(r){var mid=mi>=0?(r[mi]||'').trim():'',nm=ni>=0?(r[ni]||'').trim():'';
+            if(!mid&&!nm){plan.skipBlank++;return}
+            var key=mid?'id:'+mid:'nm:'+nm.toLowerCase();if(seen[key]){plan.dup++;return}seen[key]=1;
+            var m=mid?self.members.find(function(x){return x.memberId===mid}):self.members.find(function(x){return String(x.name||'').trim().toLowerCase()===nm.toLowerCase()});
+            var rowDate=di>=0?self.normalizeDate((r[di]||'').trim()):'';if(rowDate&&!/^\d{4}-\d{2}-\d{2}$/.test(rowDate))rowDate='';
+            var item={row:r,m:m,mid:mid,name:nm,date:rowDate};
+            if(!m){plan.add.push(item);return}
+            if(mode==='newOnly'){plan.skipExisting++;return}
+            if(self.tuckActive(m)){if(mode==='all')plan.reset.push(item);else plan.skipOn++;return}
+            plan.start.push(item)});
+        return plan},
+    tkImpUpdate:function(){var el=document.getElementById('tkImpPreview');if(!el||!this.tkImpRows)return;
+        var p=this.tkImpPlan(),total=p.add.length+p.start.length+p.reset.length;
+        var parts=[];
+        if(p.add.length)parts.push('<b>'+p.add.length+'</b> new patient'+(p.add.length===1?'':'s')+' added');
+        if(p.start.length)parts.push('<b>'+p.start.length+'</b> existing put on tuck-in');
+        if(p.reset.length)parts.push('<b>'+p.reset.length+'</b> already on tuck-in reset');
+        var skips=[];
+        if(p.skipOn)skips.push(p.skipOn+' already on tuck-in');
+        if(p.skipExisting)skips.push(p.skipExisting+' already in your list');
+        if(p.filtered)skips.push(p.filtered+' filtered out');
+        if(p.dup)skips.push(p.dup+' duplicate rows');
+        if(p.skipBlank)skips.push(p.skipBlank+' with no ID or name');
+        el.innerHTML='<div class="tk-imp-total">'+total+' of '+this.tkImpRows.length+' rows will be imported</div>'
+            +(parts.length?'<div>'+parts.join(' · ')+'</div>':'')
+            +(skips.length?'<div class="tk-imp-skip">Skipped: '+skips.join(' · ')+'</div>':'');
+        var b=document.getElementById('impBtnTuck');if(b)b.textContent=total?'Import '+total+' to Tuck-in':'Import Tuck-in';
+        if(this.tkImpIdx('memberId')===-1&&this.tkImpIdx('name')===-1)el.innerHTML='<div class="tk-imp-skip">Map Member ID or Member Name to continue.</div>'},
+    tkImpWhen:function(item,call,week,date){var d=item.date||date,w=item.date?this.weekStartISO(item.date):(week||(d?this.weekStartISO(d):''));
+        return {call:call,week:w,date:d}},
+    tkImpApply:function(m,item,call,week,date){var t=this.tkImpWhen(item,call,week,date);m.extra=m.extra||{};
+        delete m.extra['Tuck In Checks'];
+        m.extra['Tuck In Call']=t.call;
+        if(t.week)m.extra['Tuck In Week Date']=t.week;else delete m.extra['Tuck In Week Date'];
+        if(t.date)m.extra['Tuck In Due Date']=t.date;else delete m.extra['Tuck In Due Date']},
+    runTuckImport:function(){var self=this;
+        if(this.tkImpIdx('memberId')===-1&&this.tkImpIdx('name')===-1){this.toast('Map Member ID or Member Name','danger');return}
+        var p=this.tkImpPlan();if(!p.add.length&&!p.start.length&&!p.reset.length){this.toast('Nothing to import with these choices','danger');return}
+        if(p.reset.length&&!confirm(p.reset.length+' patient(s) already on tuck-in will be reset to the call, week and date you picked, and their job-aid ticks cleared. Continue?'))return;
+        var call=document.getElementById('tkImpCall').value||this.TUCK_CALLS[0],week=document.getElementById('tkImpWeek').value,date=document.getElementById('tkImpDate').value;
+        if(date&&!week)week=this.weekStartISO(date);
+        var ci=this.tkImpIdx('cm'),ti=this.tkImpIdx('tier');
+        try{var save={};['memberId','name','cm','tier'].forEach(function(k){var i=self.tkImpIdx(k);if(i>=0)save[k]=self.tkImpCols[i]});localStorage.setItem('mm_tuck_import',JSON.stringify(save))}catch(e){}
+        p.add.forEach(function(it){var r=it.row;
+            var m={id:String(self.nextMid++),memberId:it.mid,name:it.name,tier:ti>=0?(r[ti]||'').trim():'',nextCall:'',callType:'',cm:ci>=0?(r[ci]||'').trim():'',active:true,extra:{}};
+            self.tkImpApply(m,it,call,week,date);self.members.push(m)});
+        p.start.concat(p.reset).forEach(function(it){var m=it.m;
+            if(ci>=0&&!m.cm)m.cm=(it.row[ci]||'').trim();if(ti>=0&&!m.tier)m.tier=(it.row[ti]||'').trim();
+            if(it.name&&!m.name)m.name=it.name;self.tkImpApply(m,it,call,week,date)});
+        this.writeMemberCSV();this.render();if(this.currentView==='today')this.renderToday();
+        this.hideImportModal();
+        var msg=[];if(p.add.length)msg.push(p.add.length+' added');if(p.start.length)msg.push(p.start.length+' put on tuck-in');if(p.reset.length)msg.push(p.reset.length+' reset');
+        var sk=p.skipOn+p.skipExisting;if(sk)msg.push(sk+' skipped');
+        this.toast('Tuck-in import: '+msg.join(', '),'success')},
     /* ===== TODAY VIEW ===== */
     _tdQuery:'',
     tdCallMatches:function(){var self=this,q=(this._tdQuery||'').trim().toLowerCase();
@@ -4028,7 +4181,8 @@ var App={
         }
         this.updateImportCount();
     },
-    hideImportModal:function(){document.getElementById('importModal').classList.remove('open');this.unlockScroll()},
+    hideImportModal:function(){document.getElementById('importModal').classList.remove('open');this.unlockScroll();
+        var tp=document.getElementById('impPanelTuck'),tb=document.getElementById('impBtnTuck');if(tp)tp.style.display='none';if(tb)tb.style.display='none'},
     toggleNameFormat:function(){
         var fmt=document.getElementById('imp_nameFormat').value;
         document.querySelectorAll('.imp-name-full').forEach(function(el){el.style.display=fmt==='full'?'':'none'});
@@ -5359,7 +5513,13 @@ var App={
             var reader=new FileReader();
             reader.onload=function(ev){
                 var text=ev.target.result;
-                if(type==='members'){
+                if(type==='tuck'){
+                    var trows=parseCSV(text);
+                    if(trows.length<2){self.toast('CSV is empty','danger');return}
+                    self.tkImpCols=trows[0].map(function(x){return x.trim()});
+                    self.tkImpRows=trows.slice(1).filter(function(r){return r.some(function(x){return String(x||'').trim()})});
+                    self.showTuckImportModal();
+                }else if(type==='members'){
                     self.importData=parseCSV(text);
                     self.importCols=self.importData[0].map(function(x){return x.trim()});
                     self.importRows=self.importData.slice(1);
