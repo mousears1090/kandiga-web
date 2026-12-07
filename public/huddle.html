@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Member Manager</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src blob: data:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <link rel="icon" href="data:,">
     <style>
         *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
         :root{
@@ -740,6 +742,16 @@
         .tk-imp-preview{font-size:13px;color:var(--t2);line-height:1.7;padding:12px 14px;border-radius:10px;background:var(--bg-2);border:1px solid var(--bd)}
         .tk-imp-total{font-weight:800;color:var(--t1)}
         .tk-imp-skip{color:var(--t3);font-size:12px}
+        .tk-mini-row{display:flex;align-items:center;gap:8px;min-height:36px}
+        .tk-toggle{display:flex!important;align-items:center;gap:7px;font-size:12px!important;color:var(--t2)!important;text-transform:none!important;letter-spacing:0!important;font-weight:600!important;cursor:pointer}
+        .tk-toggle input{width:15px;height:15px;accent-color:var(--tk)}
+        .tk-sched-chip{font:inherit;font-size:12px;font-weight:750;color:var(--tk);background:var(--tk-bg);border:1px solid var(--tk-bd);border-radius:999px;padding:4px 11px;cursor:pointer;white-space:nowrap}
+        .tk-sched-chip:hover{background:var(--tk);color:#fff}
+        .tk-sched-chip.overdue{color:var(--red);background:var(--red-bg);border-color:var(--red-bd)}
+        .tk-sched-body{display:flex;flex-direction:column;gap:14px}
+        .tk-sched-body select,.tk-sched-body input[type=date]{width:100%}
+        .tk-sched-body .tk-date-row input{flex:1}
+        .tk-sched-body .tk-q{padding:7px 9px;font-size:12px}
         .fchip.on{background:rgba(13,147,115,.14);border-color:var(--acc);color:var(--acc-h);font-weight:700;box-shadow:0 0 0 1px var(--acc) inset}
         .fchip.on::before{content:"\2713";font-weight:800}
     </style>
@@ -1226,6 +1238,15 @@
             </div>
             </div>
         </div>
+    </div>
+</div>
+
+<!-- TUCK-IN SCHEDULE (small window over the chart) -->
+<div class="mo mo-top" id="tuckSchedModal" onclick="if(event.target===this)App.hideTuckSchedule()">
+    <div class="modal modal-sm">
+        <div class="mh"><h2>Tuck-in schedule<span class="sub" id="tuckSchedSub"></span></h2><button class="mx" onclick="App.hideTuckSchedule()">&times;</button></div>
+        <div class="mb tk-sched-body" id="tuckSchedBody"></div>
+        <div class="mf"><button class="btn btn-tk" onclick="App.hideTuckSchedule()">Done</button></div>
     </div>
 </div>
 
@@ -2673,15 +2694,32 @@ var App={
         for(var i=-4;i<=12;i++){out.push(this.isoAddDays(ws,i*7))}
         if(sel&&out.indexOf(sel)===-1){out.push(sel);out.sort()}
         return '<option value="">—</option>'+out.map(function(w){return '<option value="'+w+'"'+(w===sel?' selected':'')+'>'+self.esc(self.weekLabel(w))+'</option>'}).join('')},
-    tuckFieldsHtml:function(m){var self=this,call=this.tuckCall(m);
+    /* chart row: one checkbox; the schedule (call #, week, date) lives in a small window on top */
+    tuckFieldsHtml:function(m){var on=this.tuckActive(m),due=this.tuckDue(m);
+        return '<div class="nf-group nf-tk-mini" id="nfTuckGroup"><label>Tuck-in</label><div class="tk-mini-row">'
+            +'<label class="tk-toggle"><input type="checkbox" id="nfTuckOn"'+(on?' checked':'')+' onchange="App.tuckToggleFromNotes(this.checked)"> Tuck-in calls</label>'
+            +(on?'<button class="tk-sched-chip'+(this.tuckState(m)==='overdue'?' overdue':'')+'" onclick="App.openTuckSchedule()" title="Change tuck-in call, week or date">'
+                +this.esc(this.tuckCall(m)||'Tuck-in')+' · '+this.esc(due?this.isoShort(due):'no day')+' <span aria-hidden="true">&#9998;</span></button>':'')
+            +'</div></div>'},
+    syncTuckFields:function(){var m=this.notesMember();if(!m)return;
+        var g=document.getElementById('nfTuckGroup');if(g)g.outerHTML=this.tuckFieldsHtml(m);
+        var mo=document.getElementById('tuckSchedModal');if(mo&&mo.classList.contains('open'))this.renderTuckSchedule()},
+    tuckToggleFromNotes:function(on){var m=this.notesMember();if(!m)return;
+        if(on){this.startTuck(m);this.writeMemberCSV();this.afterTuckChange();this.openTuckSchedule()}
+        else{if(!confirm('Take '+(m.name||m.memberId)+' off tuck-in calls?\n\nNotes and past tuck-ins are kept.')){this.syncTuckFields();return}
+            this.clearTuck(m);this.writeMemberCSV();this.afterTuckChange()}},
+    openTuckSchedule:function(){var m=this.notesMember();if(!m)return;
+        document.getElementById('tuckSchedSub').textContent=' — '+(m.name||m.memberId);
+        this.renderTuckSchedule();document.getElementById('tuckSchedModal').classList.add('open')},
+    hideTuckSchedule:function(){document.getElementById('tuckSchedModal').classList.remove('open')},
+    renderTuckSchedule:function(){var m=this.notesMember();if(!m)return;var self=this,call=this.tuckCall(m);
         var calls=this.TUCK_CALLS.slice();if(call&&calls.indexOf(call)===-1)calls.push(call);
-        return '<div class="nf-group nf-tk"><label>Tuck-in Call</label><select id="nfTuckCall" onchange="App.tuckFieldChanged(\'call\',this.value)"><option value="">Not on tuck-in</option>'
+        document.getElementById('tuckSchedBody').innerHTML=
+            '<div class="fi"><label>Tuck-in Call</label><select id="nfTuckCall" onchange="App.tuckFieldChanged(\'call\',this.value)">'
             +calls.map(function(c){return '<option'+(c===call?' selected':'')+'>'+self.esc(c)+'</option>'}).join('')+'</select></div>'
-            +'<div class="nf-group nf-tk"><label>Tuck-in Week</label><select id="nfTuckWeek" onchange="App.tuckFieldChanged(\'week\',this.value)">'+this.tuckWeekOptions(this.tuckWeek(m))+'</select></div>'
-            +'<div class="nf-group nf-tk"><label>Tuck-in Date</label><div class="tk-date-row"><input type="date" id="nfTuckDue" value="'+this.esc(this.tuckDue(m))+'" onchange="App.tuckFieldChanged(\'date\',this.value)">'
-            +'<button class="tk-q" onclick="App.tuckQuickDate(0)" title="Today">Today</button><button class="tk-q" onclick="App.tuckQuickDate(1)" title="Tomorrow">Tmrw</button></div></div>'},
-    syncTuckFields:function(){var m=this.notesMember();if(!m)return;var c=document.getElementById('nfTuckCall'),w=document.getElementById('nfTuckWeek'),d=document.getElementById('nfTuckDue');
-        if(c)c.value=this.tuckCall(m);if(w)w.innerHTML=this.tuckWeekOptions(this.tuckWeek(m));if(d)d.value=this.tuckDue(m)},
+            +'<div class="fi"><label>Week it counts for</label><select id="nfTuckWeek" onchange="App.tuckFieldChanged(\'week\',this.value)">'+this.tuckWeekOptions(this.tuckWeek(m))+'</select></div>'
+            +'<div class="fi"><label>Call date</label><div class="tk-date-row"><input type="date" id="nfTuckDue" value="'+this.esc(this.tuckDue(m))+'" onchange="App.tuckFieldChanged(\'date\',this.value)">'
+            +'<button class="tk-q" onclick="App.tuckQuickDate(0)">Today</button><button class="tk-q" onclick="App.tuckQuickDate(1)">Tomorrow</button><button class="tk-q" onclick="App.tuckQuickDate(7)">+1 week</button></div></div>'},
     tuckFieldChanged:function(kind,v){var m=this.notesMember();if(!m)return;m.extra=m.extra||{};
         if(kind==='call'){if(!v){if(!confirm('Take '+(m.name||m.memberId)+' off tuck-in calls?\n\nNotes and past tuck-ins are kept.')){this.syncTuckFields();return}this.clearTuck(m)}
             else{m.extra['Tuck In Call']=v;this.startTuck(m)}}
@@ -2714,6 +2752,7 @@ var App={
             +(on?'<div class="tk-meta">'+(this.tuckWeek(m)?this.esc(this.weekLabel(this.tuckWeek(m))):'No week set')+(this.tuckDue(m)?' · call '+this.esc(this.isoShort(this.tuckDue(m))):'')+'</div>'
                 :'<div class="tk-actions"><button class="btn btn-sm btn-tk" onclick="App.startTuckFromPanel()">Start tuck-in calls (Initial, this week)</button></div>')
             +(items.length&&on?'<div class="tk-top-row" style="gap:8px"><div class="tk-big-bar" style="flex:1"><i style="width:'+(pr.total?Math.round(pr.done/pr.total*100):0)+'%"></i></div><span class="tk-prog">'+pr.done+' of '+pr.total+'</span></div>':'')
+            +(on?'<div class="tk-actions"><button class="btn btn-sm" onclick="App.openTuckSchedule()">Change call, week or date</button></div>':'')
             +(this.tuckLast(m)?'<div class="tk-last">Last tuck-in: '+this.esc(this.tuckLast(m))+'</div>':'')
             +'</div>';
         if(this._tkEditing){
@@ -3811,7 +3850,7 @@ var App={
         var self=this;var groups=this.getHintGroups();
         Object.keys(groups).forEach(function(g){self.collapsedGroups[g]=true});
         this.renderHints();
-        if(!this._sideTab){var tst=this.tuckState(m);this._sideTab=this.tuckActive(m)?'tuck':'hints'}
+        if(!this._sideTab){var tst=this.tuckState(m);this._sideTab=this.tuckIsThisWeek(m)?'tuck':'hints'}
         this._tkEditing=false;this.renderSidePanel();
         document.getElementById('notesModal').classList.add('open');this.lockScroll();
         setTimeout(function(){document.getElementById('noteInput').focus()},50);
