@@ -752,6 +752,12 @@
         .ct-hra{--ctc:#16a34a}.note-ct-tag.ct-hra{color:#15803d;background:#f0fdf4;border-color:#bbf7d0}
         .ct-icphra{--ctc:#db2777}.note-ct-tag.ct-icphra{color:#be185d;background:#fdf2f8;border-color:#fbcfe8}
         .ct-tuckin{--ctc:#7c3aed}.note-ct-tag.ct-tuckin{color:#6d28d9;background:#f5f3ff;border-color:#ddd6fe}
+        .note-as{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:-4px}
+        .note-as-l{font-size:11px;font-weight:700;color:var(--t3);margin-right:2px}
+        .note-as-chip{font:inherit;font-size:12px;font-weight:750;padding:4px 11px;border-radius:999px;border:1px solid var(--bd);background:var(--bg-1);color:var(--t3);cursor:pointer;transition:all 120ms}
+        .note-as-chip:disabled{cursor:default}
+        .note-as-chip:not(.on):not(:disabled):hover{border-color:var(--ctc);color:var(--ctc)}
+        .note-as-chip.on{background:var(--ctc);border-color:var(--ctc);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
         .ct-other{--ctc:#64748b}.note-ct-tag.ct-other{color:#475569;background:#f8fafc;border-color:#cbd5e1}
         .tk-mini-row{display:flex;align-items:center;gap:8px;min-height:36px}
         .tk-toggle{display:flex!important;align-items:center;gap:7px;font-size:12px!important;color:var(--t2)!important;text-transform:none!important;letter-spacing:0!important;font-weight:600!important;cursor:pointer}
@@ -1220,6 +1226,7 @@
             <div class="notes-body">
                 <div class="notes-left">
                     <label>New Note</label>
+                    <div class="note-as" id="noteAs"></div>
                     <textarea class="notes-ta" id="noteInput" placeholder="Type a new note..."></textarea>
                     <button class="btn btn-p" style="align-self:center" id="noteActionBtn" onclick="App.saveOrAddNote()">Add Note</button>
                 </div>
@@ -2628,8 +2635,18 @@ var App={
     /* ===== NOTE CALL TYPE — each note keeps the call type the patient had when it was saved; one color per type ===== */
     noteTypeNow:function(){var id=this.notesForId,m=id?this.members.find(function(x){return x.memberId===id}):null;if(!m)return '';
         // working the tuck-in (its checklist is showing on the right) -> the note is a tuck-in note
-        var tp=document.getElementById('tuckPane');if(tp&&tp.style.display!=='none'&&this.tuckActive(m))return 'Tuck-in '+(this.tuckCall(m)||'');
+        if(this._noteAs==='tuck'&&this.tuckActive(m))return 'Tuck-in '+(this.tuckCall(m)||'');
         return String(m.callType||'').trim()},
+    _noteAs:'type',
+    renderNoteAs:function(){var el=document.getElementById('noteAs');if(!el)return;var id=this.notesForId,self=this;
+        var m=id?this.members.find(function(x){return x.memberId===id}):null;if(!m){el.innerHTML='';return}
+        var ct=String(m.callType||'').trim(),tk=this.tuckActive(m);if(!tk)this._noteAs='type';
+        function chip(which,label,fam){var on=self._noteAs===which;
+            return '<button type="button" class="note-as-chip ct-'+fam+(on?' on':'')+'"'+(tk?' onclick="App.setNoteAs(\''+which+'\')"':' disabled')+'>'+(on?'&#10003; ':'')+self.esc(label)+'</button>'}
+        el.innerHTML='<span class="note-as-l">Saving as</span>'
+            +chip('type',ct||'No call type',ct?this.noteTypeFamily(ct):'other')
+            +(tk?chip('tuck','Tuck-in '+(this.tuckCall(m)||''),'tuckin'):'')},
+    setNoteAs:function(w){this._noteAs=w;this.renderNoteAs();var ta=document.getElementById('noteInput');if(ta)ta.focus()},
     noteTypeFamily:function(t){var s=String(t||'').toLowerCase().replace(/\s+/g,' ').trim();if(!s)return '';
         if(s.indexOf('tuck')===0)return 'tuckin';
         if(s.indexOf('urgent')===0)return 'urgent';
@@ -2716,7 +2733,7 @@ var App={
         this.writeMemberCSV();this.afterTuckChange();
         var s=document.getElementById('tdTkSearch');if(s&&this._tdTkQuery){s.focus();s.setSelectionRange(s.value.length,s.value.length)}},
     afterTuckChange:function(){if(this.currentView==='today')this.renderToday();
-        var mo=document.getElementById('notesModal');if(mo&&mo.classList.contains('open')){this.renderSidePanel();this.syncTuckFields()}},
+        var mo=document.getElementById('notesModal');if(mo&&mo.classList.contains('open')){this.renderSidePanel();this.syncTuckFields();this.renderNoteAs()}},
     openTuckIn:function(id){this._sideTab='tuck';this.showNotesModal(id)},
     notesMember:function(){var id=this.notesForId;return id?this.members.find(function(x){return x.memberId===id}):null},
     /* fields row in the chart (next to Next Call / Call Type) */
@@ -2762,7 +2779,7 @@ var App={
         this.writeMemberCSV();this.afterTuckChange()},
     tuckQuickDate:function(n){this.tuckFieldChanged('date',this.isoAddDays(this.pacificNowInput().slice(0,10),n))},
     /* right side of the chart: Tuck-in (job aid) | Quick Reference */
-    setSideTab:function(t){this._sideTab=t;this._tkEditing=false;this.renderSidePanel()},
+    setSideTab:function(t){this._sideTab=t;this._tkEditing=false;this.renderSidePanel();this._noteAs=t==='tuck'?'tuck':'type';this.renderNoteAs()},
     renderSidePanel:function(){var m=this.notesMember();var tabs=document.getElementById('sideTabs');if(!tabs)return;
         var t=this._sideTab||'hints',due=m&&this.tuckIsThisWeek(m);
         tabs.innerHTML='<button class="side-tab tk'+(t==='tuck'?' on':'')+'" onclick="App.setSideTab(\'tuck\')">'
@@ -3882,6 +3899,7 @@ var App={
         this.renderHints();
         if(!this._sideTab){var tst=this.tuckState(m);this._sideTab=this.tuckIsThisWeek(m)?'tuck':'hints'}
         this._tkEditing=false;this.renderSidePanel();
+        this._noteAs=this._sideTab==='tuck'?'tuck':'type';this.renderNoteAs();
         document.getElementById('notesModal').classList.add('open');this.lockScroll();
         setTimeout(function(){document.getElementById('noteInput').focus()},50);
     },
@@ -3913,7 +3931,7 @@ var App={
         }else{
             data.nextCall=this.normalizeDate(document.getElementById('nfNextCall').value);
         }
-        this.updateMember(m.id,data);
+        this.updateMember(m.id,data);this.renderNoteAs();
     },
     updateDailyReviewFromNotes:function(checked){
         if(!this.notesForId)return;
