@@ -751,6 +751,7 @@
         .ct-icp{--ctc:#d97706}.note-ct-tag.ct-icp{color:#b45309;background:#fffbeb;border-color:#fde68a}
         .ct-hra{--ctc:#16a34a}.note-ct-tag.ct-hra{color:#15803d;background:#f0fdf4;border-color:#bbf7d0}
         .ct-icphra{--ctc:#db2777}.note-ct-tag.ct-icphra{color:#be185d;background:#fdf2f8;border-color:#fbcfe8}
+        .ct-tuckin{--ctc:#7c3aed}.note-ct-tag.ct-tuckin{color:#6d28d9;background:#f5f3ff;border-color:#ddd6fe}
         .ct-other{--ctc:#64748b}.note-ct-tag.ct-other{color:#475569;background:#f8fafc;border-color:#cbd5e1}
         .tk-mini-row{display:flex;align-items:center;gap:8px;min-height:36px}
         .tk-toggle{display:flex!important;align-items:center;gap:7px;font-size:12px!important;color:var(--t2)!important;text-transform:none!important;letter-spacing:0!important;font-weight:600!important;cursor:pointer}
@@ -2625,8 +2626,12 @@ var App={
         }).join('')+'</div>';
     },
     /* ===== NOTE CALL TYPE — each note keeps the call type the patient had when it was saved; one color per type ===== */
-    noteTypeNow:function(){var id=this.notesForId,m=id?this.members.find(function(x){return x.memberId===id}):null;return m?String(m.callType||'').trim():''},
+    noteTypeNow:function(){var id=this.notesForId,m=id?this.members.find(function(x){return x.memberId===id}):null;if(!m)return '';
+        // working the tuck-in (its checklist is showing on the right) -> the note is a tuck-in note
+        var tp=document.getElementById('tuckPane');if(tp&&tp.style.display!=='none'&&this.tuckActive(m))return 'Tuck-in '+(this.tuckCall(m)||'');
+        return String(m.callType||'').trim()},
     noteTypeFamily:function(t){var s=String(t||'').toLowerCase().replace(/\s+/g,' ').trim();if(!s)return '';
+        if(s.indexOf('tuck')===0)return 'tuckin';
         if(s.indexOf('urgent')===0)return 'urgent';
         if(s.indexOf('icp hra')===0||s==='icp/hra')return 'icphra';
         if(s.indexOf('toc f')===0||s.indexOf('toc follow')===0)return 'tocfu';
