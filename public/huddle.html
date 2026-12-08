@@ -1259,15 +1259,6 @@
     </div>
 </div>
 
-<!-- TUCK-IN SCHEDULE (small window over the chart) -->
-<div class="mo mo-top" id="tuckSchedModal" onclick="if(event.target===this)App.hideTuckSchedule()">
-    <div class="modal modal-sm">
-        <div class="mh"><h2>Tuck-in schedule<span class="sub" id="tuckSchedSub"></span></h2><button class="mx" onclick="App.hideTuckSchedule()">&times;</button></div>
-        <div class="mb tk-sched-body" id="tuckSchedBody"></div>
-        <div class="mf"><button class="btn btn-tk" onclick="App.hideTuckSchedule()">Done</button></div>
-    </div>
-</div>
-
 <!-- SORT MODAL -->
 <div class="mo" id="sortModal" onclick="if(event.target===this)App.hideSortModal()">
     <div class="modal modal-sm">
@@ -1450,11 +1441,10 @@
                 <div class="tk-imp-h">Set on imported patients</div>
                 <div class="fg">
                     <div class="fi"><label>Tuck-in Call</label><select id="tkImpCall" onchange="App.tkImpUpdate()"></select></div>
-                    <div class="fi"><label>Tuck-in Week</label><select id="tkImpWeek" onchange="App.tkImpUpdate()"></select></div>
                     <div class="fi"><label>Tuck-in Date</label><input type="date" id="tkImpDate" onchange="App.tkImpUpdate()"></div>
                     <div class="fi"><label>Or date from column</label><select id="tkImpDateCol" onchange="App.tkImpUpdate()"></select></div>
                 </div>
-                <p style="color:var(--t3);font-size:11.5px;margin-top:8px">With a date column, each patient gets that row's date and its week; rows with no date use the date above.</p>
+                <p style="color:var(--t3);font-size:11.5px;margin-top:8px">With a date column, each patient gets that row's date; rows with no date use the date above.</p>
             </div>
             <div id="tkImpPreview" class="tk-imp-preview"></div>
         </div>
@@ -2636,7 +2626,7 @@ var App={
     /* ===== NOTE CALL TYPE — each note keeps the call type the patient had when it was saved; one color per type ===== */
     noteTypeNow:function(){var id=this.notesForId,m=id?this.members.find(function(x){return x.memberId===id}):null;if(!m)return '';
         // working the tuck-in (its checklist is showing on the right) -> the note is a tuck-in note
-        if(this._noteAs==='tuck'&&this.tuckActive(m))return 'Tuck-in '+(this.tuckCall(m)||'');
+        if(this._noteAs==='tuck'&&this.tuckActive(m))return (this.tuckCall(m)||'Tuck-in');
         return String(m.callType||'').trim()},
     _noteAs:'type',
     renderNoteAs:function(){var el=document.getElementById('noteAs');if(!el)return;var id=this.notesForId,self=this;
@@ -2646,7 +2636,7 @@ var App={
             return '<button type="button" class="note-as-chip ct-'+fam+(on?' on':'')+'"'+(tk?' onclick="App.setNoteAs(\''+which+'\')"':' disabled')+'>'+(on?'&#10003; ':'')+self.esc(label)+'</button>'}
         el.innerHTML='<span class="note-as-l">Saving as</span>'
             +chip('type',ct||'No call type',ct?this.noteTypeFamily(ct):'other')
-            +(tk?chip('tuck','Tuck-in '+(this.tuckCall(m)||''),'tuckin'):'')},
+            +(tk?chip('tuck',(this.tuckCall(m)||'Tuck-in'),'tuckin'):'')},
     setNoteAs:function(w){this._noteAs=w;this.renderNoteAs();var ta=document.getElementById('noteInput');if(ta)ta.focus()},
     noteTypeFamily:function(t){var s=String(t||'').toLowerCase().replace(/\s+/g,' ').trim();if(!s)return '';
         if(s.indexOf('tuck')===0)return 'tuckin';
@@ -2664,13 +2654,15 @@ var App={
        "Tuck In Due Date" (the day to call; move it to today, tomorrow, anything), "Tuck In Checks" (ticked job-aid items),
        "Last Tuck In Date". The job aid lives in the App Settings row (tuckChecklist). Notes are the patient's normal notes;
        completing a tuck-in adds a note (noteKind=tuckin) and books the next call one week later. ===== */
-    TUCK_CALLS:['Initial','Call 1','Call 2','Call 3','Call 4','Call 5','Call 6'],
-    TUCK_AUTO_LAST:'Call 3',
+    TUCK_CALLS:['Tuck-in x1','Tuck-in x2','Tuck-in x3','Tuck-in F/U'],
+    TUCK_AUTO_LAST:'Tuck-in x3',
+    tuckCallName:function(v){v=String(v||'').trim();if(!v)return '';var lv=v.toLowerCase();   // names from the first version
+        if(lv==='initial')return 'Tuck-in x1';var mm=/^call (\d+)$/.exec(lv);if(mm){var n=parseInt(mm[1],10)+1;return n<=3?'Tuck-in x'+n:'Tuck-in F/U'}return v},
     _tdTkQuery:'',_sideTab:null,_tkEditing:false,
     tuckChecklist:function(){var s=this.appSettings||{};return Array.isArray(s.tuckChecklist)?s.tuckChecklist.filter(function(x){return String(x||'').trim()}):[]},
     tuckDue:function(m){return (m&&m.extra&&m.extra['Tuck In Due Date'])||''},
     tuckWeek:function(m){return (m&&m.extra&&m.extra['Tuck In Week Date'])||''},
-    tuckCall:function(m){return (m&&m.extra&&m.extra['Tuck In Call'])||''},
+    tuckCall:function(m){return this.tuckCallName(m&&m.extra&&m.extra['Tuck In Call'])},
     tuckLast:function(m){return (m&&m.extra&&m.extra['Last Tuck In Date'])||''},
     tuckActive:function(m){return !!(this.tuckDue(m)||this.tuckWeek(m))},
     tuckChecks:function(m){var v=m&&m.extra&&m.extra['Tuck In Checks'];if(!v)return [];try{var a=JSON.parse(v);return Array.isArray(a)?a:[]}catch(e){return []}},
@@ -2742,41 +2734,24 @@ var App={
         for(var i=-4;i<=12;i++){out.push(this.isoAddDays(ws,i*7))}
         if(sel&&out.indexOf(sel)===-1){out.push(sel);out.sort()}
         return '<option value="">—</option>'+out.map(function(w){return '<option value="'+w+'"'+(w===sel?' selected':'')+'>'+self.esc(self.weekLabel(w))+'</option>'}).join('')},
-    /* chart row: one checkbox; the schedule (call #, week, date) lives in a small window on top */
-    tuckFieldsHtml:function(m){var on=this.tuckActive(m),due=this.tuckDue(m);
-        return '<div class="nf-group nf-tk-mini" id="nfTuckGroup"><label>Tuck-in</label><div class="tk-mini-row">'
-            +'<label class="tk-toggle"><input type="checkbox" id="nfTuckOn"'+(on?' checked':'')+' onchange="App.tuckToggleFromNotes(this.checked)"> Tuck-in calls</label>'
-            +(on?'<button class="tk-sched-chip'+(this.tuckState(m)==='overdue'?' overdue':'')+'" onclick="App.openTuckSchedule()" title="Change tuck-in call, week or date">'
-                +this.esc(this.tuckCall(m)||'Tuck-in')+' · '+this.esc(due?this.isoShort(due):'no day')+' <span aria-hidden="true">&#9998;</span></button>':'')
-            +'</div></div>'},
-    syncTuckFields:function(){var m=this.notesMember();if(!m)return;
-        var g=document.getElementById('nfTuckGroup');if(g)g.outerHTML=this.tuckFieldsHtml(m);
-        var mo=document.getElementById('tuckSchedModal');if(mo&&mo.classList.contains('open'))this.renderTuckSchedule()},
-    tuckToggleFromNotes:function(on){var m=this.notesMember();if(!m)return;
-        if(on){this.startTuck(m);this.writeMemberCSV();this.afterTuckChange();this.openTuckSchedule()}
-        else{if(!confirm('Take '+(m.name||m.memberId)+' off tuck-in calls?\n\nNotes and past tuck-ins are kept.')){this.syncTuckFields();return}
-            this.clearTuck(m);this.writeMemberCSV();this.afterTuckChange()}},
-    openTuckSchedule:function(){var m=this.notesMember();if(!m)return;
-        document.getElementById('tuckSchedSub').textContent=' — '+(m.name||m.memberId);
-        this.renderTuckSchedule();document.getElementById('tuckSchedModal').classList.add('open')},
-    hideTuckSchedule:function(){document.getElementById('tuckSchedModal').classList.remove('open')},
-    renderTuckSchedule:function(){var m=this.notesMember();if(!m)return;var self=this,call=this.tuckCall(m);
-        var calls=this.TUCK_CALLS.slice();if(call&&calls.indexOf(call)===-1)calls.push(call);
-        document.getElementById('tuckSchedBody').innerHTML=
-            '<div class="fi"><label>Tuck-in Call</label><select id="nfTuckCall" onchange="App.tuckFieldChanged(\'call\',this.value)">'
+    /* chart row: Tuck-in Call + Tuck-in Date, used exactly like Call Type + Next Call */
+    tuckFieldsHtml:function(m){var self=this,call=this.tuckCall(m),calls=this.TUCK_CALLS.slice();if(call&&calls.indexOf(call)===-1)calls.push(call);
+        return '<div class="nf-group nf-tk"><label>Tuck-in Call</label><select id="nfTuckCall" onchange="App.tuckFieldChanged(\'call\',this.value)"><option value="">—</option>'
             +calls.map(function(c){return '<option'+(c===call?' selected':'')+'>'+self.esc(c)+'</option>'}).join('')+'</select></div>'
-            +'<div class="fi"><label>Week it counts for</label><select id="nfTuckWeek" onchange="App.tuckFieldChanged(\'week\',this.value)">'+this.tuckWeekOptions(this.tuckWeek(m))+'</select></div>'
-            +'<div class="fi"><label>Call date</label><div class="tk-date-row"><input type="date" id="nfTuckDue" value="'+this.esc(this.tuckDue(m))+'" onchange="App.tuckFieldChanged(\'date\',this.value)">'
-            +'<button class="tk-q" onclick="App.tuckQuickDate(0)">Today</button><button class="tk-q" onclick="App.tuckQuickDate(1)">Tomorrow</button><button class="tk-q" onclick="App.tuckQuickDate(7)">+1 week</button></div></div>'},
-    tuckFieldChanged:function(kind,v){var m=this.notesMember();if(!m)return;m.extra=m.extra||{};
-        if(kind==='call'){if(!v){if(!confirm('Take '+(m.name||m.memberId)+' off tuck-in calls?\n\nNotes and past tuck-ins are kept.')){this.syncTuckFields();return}this.clearTuck(m)}
-            else{m.extra['Tuck In Call']=v;this.startTuck(m)}}
-        else if(kind==='week'){if(v){m.extra['Tuck In Week Date']=v;
-                var due=this.tuckDue(m);if(!due||due<v||due>this.isoAddDays(v,6))m.extra['Tuck In Due Date']=this.isoAddDays(v,due?(this.isoDow(due)+6)%7:0);
-                if(!this.tuckCall(m))m.extra['Tuck In Call']=this.TUCK_CALLS[0]}
-            else delete m.extra['Tuck In Week Date']}
-        else if(kind==='date'){v=v?this.normalizeDate(v):'';if(v){m.extra['Tuck In Due Date']=v;if(!this.tuckWeek(m))m.extra['Tuck In Week Date']=this.weekStartISO(v);if(!this.tuckCall(m))m.extra['Tuck In Call']=this.TUCK_CALLS[0]}
-            else delete m.extra['Tuck In Due Date']}
+            +'<div class="nf-group nf-tk"><label>Tuck-in Date</label><input type="date" id="nfTuckDue" value="'+this.esc(this.tuckDue(m))+'" onchange="App.tuckFieldChanged(\'date\',this.value)"></div>'},
+    syncTuckFields:function(){var m=this.notesMember();if(!m)return;var c=document.getElementById('nfTuckCall'),d=document.getElementById('nfTuckDue');
+        if(c){var call=this.tuckCall(m);if(call&&![].some.call(c.options,function(o){return o.value===call})){var o=document.createElement('option');o.textContent=call;c.appendChild(o)}c.value=call}
+        if(d)d.value=this.tuckDue(m)},
+    openTuckSchedule:function(){var d=document.getElementById('nfTuckDue');if(d){d.focus();if(d.showPicker)try{d.showPicker()}catch(e){}}},
+    tuckFieldChanged:function(kind,v){var m=this.notesMember();if(!m)return;m.extra=m.extra||{};var today=this.pacificNowInput().slice(0,10);
+        if(kind==='call'){
+            if(!v)this.clearTuck(m);
+            else{m.extra['Tuck In Call']=v;if(!this.tuckDue(m))m.extra['Tuck In Due Date']=today;m.extra['Tuck In Week Date']=this.weekStartISO(this.tuckDue(m))}
+        }else{
+            v=v?this.normalizeDate(v):'';
+            if(v){m.extra['Tuck In Due Date']=v;m.extra['Tuck In Week Date']=this.weekStartISO(v);if(!this.tuckCall(m))m.extra['Tuck In Call']=this.TUCK_CALLS[0]}
+            else this.clearTuck(m);
+        }
         this.writeMemberCSV();this.afterTuckChange()},
     tuckQuickDate:function(n){this.tuckFieldChanged('date',this.isoAddDays(this.pacificNowInput().slice(0,10),n))},
     /* right side of the chart: Tuck-in (job aid) | Quick Reference */
@@ -2797,10 +2772,9 @@ var App={
         var html='<div class="tk-pane"><div class="tk-top">'
             +'<div class="tk-top-row"><span class="tk-call big">'+this.esc(on?(this.tuckCall(m)||'Tuck-in'):'Tuck-in')+'</span>'
             +'<span class="tk-status'+(st==='overdue'?' overdue':'')+'">'+stTxt+'</span></div>'
-            +(on?'<div class="tk-meta">'+(this.tuckWeek(m)?this.esc(this.weekLabel(this.tuckWeek(m))):'No week set')+(this.tuckDue(m)?' · call '+this.esc(this.isoShort(this.tuckDue(m))):'')+'</div>'
-                :'<div class="tk-actions"><button class="btn btn-sm btn-tk" onclick="App.startTuckFromPanel()">Start tuck-in calls (Initial, this week)</button></div>')
+            +(on?'<div class="tk-meta">'+(this.tuckDue(m)?'Tuck-in date '+this.esc(this.isoShort(this.tuckDue(m))):'No date set')+'</div>'
+                :'<div class="tk-actions"><button class="btn btn-sm btn-tk" onclick="App.startTuckFromPanel()">Start tuck-in (Tuck-in x1, today)</button></div>')
             +(items.length&&on?'<div class="tk-top-row" style="gap:8px"><div class="tk-big-bar" style="flex:1"><i style="width:'+(pr.total?Math.round(pr.done/pr.total*100):0)+'%"></i></div><span class="tk-prog">'+pr.done+' of '+pr.total+'</span></div>':'')
-            +(on?'<div class="tk-actions"><button class="btn btn-sm" onclick="App.openTuckSchedule()">Change call, week or date</button></div>':'')
             +(this.tuckLast(m)?'<div class="tk-last">Last tuck-in: '+this.esc(this.tuckLast(m))+'</div>':'')
             +'</div>';
         if(this._tkEditing){
@@ -2833,7 +2807,7 @@ var App={
     completeTuckIn:function(){var m=this.notesMember();if(!m)return;var items=this.tuckChecklist(),c=this.tuckChecks(m);
         if(items.length&&!c.length&&!confirm('Nothing on the job aid is ticked yet. Complete this tuck-in call anyway?'))return;
         var call=this.tuckCall(m)||'Tuck-in',wk=this.tuckWeek(m);
-        var lines=['Tuck-in '+call+' completed'+(wk?' ('+this.weekLabel(wk).replace(/ \(.*\)$/,'')+')':'')];
+        var lines=[call+' completed'];
         items.forEach(function(it){lines.push((c.indexOf(it)!==-1?'✓ ':'✗ ')+it)});
         var today=this.pacificNowInput().slice(0,10);
         this.notes.push({id:String(this.nextNid++),memberId:m.memberId,ts:new Date().toISOString(),note:lines.join('\n'),kind:'tuckin'});
@@ -2841,10 +2815,10 @@ var App={
         // book the next call one week later, like moving a regular call forward; stop after the last automatic call
         var idx=this.TUCK_CALLS.indexOf(call),next=(idx!==-1&&call!==this.TUCK_AUTO_LAST&&idx<this.TUCK_CALLS.length-1)?this.TUCK_CALLS[idx+1]:'';
         var msg;
-        if(next){var baseWk=wk||this.weekStartISO(today),nwk=this.isoAddDays(baseWk,7),due=this.tuckDue(m)||today;
-            m.extra['Tuck In Call']=next;m.extra['Tuck In Week Date']=nwk;m.extra['Tuck In Due Date']=this.isoAddDays(nwk,(this.isoDow(due)+6)%7);
+        if(next){var nd=this.isoAddDays(this.tuckDue(m)||today,7);
+            m.extra['Tuck In Call']=next;m.extra['Tuck In Due Date']=nd;m.extra['Tuck In Week Date']=this.weekStartISO(nd);
             msg=call+' done — '+next+' booked for '+this.isoShort(m.extra['Tuck In Due Date']);}
-        else{this.clearTuck(m);m.extra['Last Tuck In Date']=today;msg=call+' done — tuck-in calls finished';}
+        else{this.clearTuck(m);m.extra['Last Tuck In Date']=today;msg=call+' done — tuck-in finished';}
         this.writeMemberCSV();this.renderNotesList();this.afterTuckChange();this.toast(msg,'success')},
     /* ===== TUCK-IN IMPORT — same CSV mapping/filter idea as Members, writes only tuck-in fields (+ adds new patients) ===== */
     tkImpCols:null,tkImpRows:null,tkImpFilterN:0,
@@ -2868,7 +2842,6 @@ var App={
             +sel('tier','Metal Tier',['metal tier','tier','metal']);
         var today=this.pacificNowInput().slice(0,10);
         document.getElementById('tkImpCall').innerHTML=this.TUCK_CALLS.map(function(c,i){return '<option'+(i===0?' selected':'')+'>'+self.esc(c)+'</option>'}).join('');
-        document.getElementById('tkImpWeek').innerHTML=this.tuckWeekOptions(this.weekStartISO(today));
         document.getElementById('tkImpDate').value=today;
         document.getElementById('tkImpDateCol').innerHTML='<option value="-1">-- None (use the date above) --</option>'
             +cols.map(function(c,i){return '<option value="'+i+'">'+self.esc(c)+'</option>'}).join('');
@@ -2954,8 +2927,7 @@ var App={
             +(skips.length?'<div class="tk-imp-skip">Skipped: '+skips.join(' · ')+'</div>':'');
         var b=document.getElementById('impBtnTuck');if(b)b.textContent=total?'Import '+total+' to Tuck-in':'Import Tuck-in';
         if(this.tkImpIdx('memberId')===-1&&!this.tkImpHasName())el.innerHTML='<div class="tk-imp-skip">Map Member ID or Member Name to continue.</div>'},
-    tkImpWhen:function(item,call,week,date){var d=item.date||date,w=item.date?this.weekStartISO(item.date):(week||(d?this.weekStartISO(d):''));
-        return {call:call,week:w,date:d}},
+    tkImpWhen:function(item,call,week,date){var d=item.date||date;return {call:call,week:d?this.weekStartISO(d):'',date:d}},
     tkImpApply:function(m,item,call,week,date){var t=this.tkImpWhen(item,call,week,date);m.extra=m.extra||{};
         delete m.extra['Tuck In Checks'];
         m.extra['Tuck In Call']=t.call;
@@ -2964,7 +2936,7 @@ var App={
     runTuckImport:function(){var self=this;
         if(this.tkImpIdx('memberId')===-1&&!this.tkImpHasName()){this.toast('Map Member ID or Member Name','danger');return}
         var p=this.tkImpPlan();if(!p.add.length&&!p.start.length&&!p.reset.length){this.toast('Nothing to import with these choices','danger');return}
-        var call=document.getElementById('tkImpCall').value||this.TUCK_CALLS[0],week=document.getElementById('tkImpWeek').value,date=document.getElementById('tkImpDate').value;
+        var call=document.getElementById('tkImpCall').value||this.TUCK_CALLS[0],week='',date=document.getElementById('tkImpDate').value;
         if(date&&!week)week=this.weekStartISO(date);
         var ci=this.tkImpIdx('cm'),ti=this.tkImpIdx('tier');
         try{var save={nameFormat:document.getElementById('tkImp_nameFormat').value};['memberId','name','lastName','firstName','cm','tier'].forEach(function(k){var i=self.tkImpIdx(k);if(i>=0)save[k]=self.tkImpCols[i]});localStorage.setItem('mm_tuck_import',JSON.stringify(save))}catch(e){}
@@ -3797,7 +3769,8 @@ var App={
     normalizeMemberDates:function(m){
         if(!m)return;
         ['nextCall','admitDate','dcDate','tocApptDate','dob'].forEach(function(k){if(m[k])m[k]=App.normalizeDate(m[k])});
-        Object.keys(m.extra||{}).forEach(function(h){if(App.isDateField(h))m.extra[h]=App.normalizeDate(m.extra[h])});
+        Object.keys(m.extra||{}).forEach(function(h){if(App.isDateField(h))m.extra[h]=App.normalizeDate(m.extra[h]);
+            if(/Tuck In Call$/.test(h)&&m.extra[h])m.extra[h]=App.tuckCallName(m.extra[h])});
     },
     normalizeAllDates:function(){(this.members||[]).forEach(function(m){App.normalizeMemberDates(m)})},
     dateSortKey:function(value){
