@@ -810,6 +810,18 @@
         .note-card.note-tuckin{max-height:none}
         .note-card.note-tuckin .note-text-wrap{overflow:visible}
         .tkn-q{font-weight:700;color:var(--t1);margin-top:6px}
+        .note-ed{overflow-y:auto;cursor:text;white-space:normal;word-wrap:break-word}
+        .note-ed.empty:before{content:attr(data-ph);color:var(--t3);pointer-events:none;float:left;height:0}
+        .qa-card{position:relative;margin:6px 0;padding:8px 34px 8px 12px;border:1px solid var(--tk-bd);border-left:4px solid var(--tk);border-radius:9px;background:var(--tk-bg);user-select:none;white-space:normal}
+        .qa-card.saved{padding-right:12px}
+        .qa-q{font-weight:700;color:var(--t1);font-size:13.5px;line-height:1.4}
+        .qa-a{color:var(--t2);font-size:14px;line-height:1.45}.qa-a.miss{color:var(--t3);font-style:italic}
+        .qa-x{position:absolute;top:5px;right:6px;width:22px;height:22px;border:0;border-radius:6px;background:transparent;color:var(--t3);font-size:16px;line-height:1;cursor:pointer}
+        .qa-x:hover{background:var(--bg-3);color:var(--red)}
+        .tk-qi{position:relative}
+        .tk-add{position:absolute;top:8px;right:8px;padding:2px 8px;font-size:11.5px;font-weight:700;border:1px solid var(--tk-bd);border-radius:999px;background:var(--bg-1);color:var(--tk);cursor:pointer}
+        .tk-add:hover{background:var(--tk-bg)}
+        .tk-qi-q,.tk-qi-check{padding-right:64px}
         .tkn-a{color:var(--t2);padding-left:12px}.tkn-a.miss{color:var(--t3);font-style:italic}
         .tkn-foot{display:flex;gap:6px;padding:8px 14px;border-top:1px solid var(--bd);background:var(--bg-2)}
         .tkn-sum{padding:12px 14px;border-top:1px solid var(--tk-bd);background:var(--tk-bg);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
@@ -1283,7 +1295,7 @@
                 <div class="notes-left">
                     <label>New Note</label>
                     <div class="note-as" id="noteAs"></div>
-                    <textarea class="notes-ta" id="noteInput" placeholder="Type a new note..."></textarea>
+                    <div class="notes-ta note-ed empty" id="noteInput" contenteditable="true" data-ph="Type a new note..."></div>
                     <button class="btn btn-p" style="align-self:center" id="noteActionBtn" onclick="App.saveOrAddNote()">Add Note</button>
                 </div>
                 <div class="notes-right">
@@ -2043,7 +2055,7 @@ var App={
     sortMode:'default',sortRules:null,
     editId:null,delId:null,notesForId:null,
 
-    init:function(){this.sortRules=this.getSavedSortRules();this.bindKeys();this.bindDrop()},
+    init:function(){this.sortRules=this.getSavedSortRules();this.bindKeys();this.bindDrop();this.noteEdInit()},
 
     /* ===== FILE OPERATIONS (File System Access API) ===== */
     openMemberFile:function(){
@@ -2349,6 +2361,58 @@ var App={
         this.render();this.toast('Deleted & saved','danger');
     },
 
+    /* ===== NOTE BOX: text plus question cards; .value is plain text (cards = Q:/A: lines) ===== */
+    noteEdInit:function(){var el=document.getElementById('noteInput');if(!el||el._ed)return;el._ed=1;var self=this;
+        Object.defineProperty(el,'value',{get:function(){return self.noteEdGet(el)},set:function(v){self.noteEdSet(el,v)}});
+        function sync(){el.classList.toggle('empty',!el.textContent.trim()&&!el.querySelector('.qa-card'))}
+        el.addEventListener('input',sync);
+        el.addEventListener('paste',function(e){e.preventDefault();var t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
+        document.addEventListener('selectionchange',function(){var s=window.getSelection();if(s.rangeCount&&el.contains(s.anchorNode))self._noteRange=s.getRangeAt(0).cloneRange()});
+        el._sync=sync},
+    noteEdGet:function(el){var out='';
+        function nl(){if(out&&out.slice(-1)!=='\n')out+='\n'}
+        function walk(n){n.childNodes.forEach(function(c){
+            if(c.nodeType===3){out+=c.nodeValue.replace(/\u00a0/g,' ');return}
+            if(c.nodeType!==1)return;
+            if(c.classList.contains('qa-card')){nl();out+='Q: '+c.getAttribute('data-q')+'\nA: '+c.getAttribute('data-a')+'\n';return}
+            if(c.tagName==='BR'){if(!(c.previousSibling&&c.previousSibling.nodeType===1&&c.previousSibling.classList.contains('qa-card')))out+='\n';return}
+            if(c.tagName==='DIV'||c.tagName==='P'){nl();walk(c);return}
+            walk(c)})}
+        walk(el);return out.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()},
+    noteEdCard:function(q,a,key){var e=this.esc;
+        return '<div class="qa-card" contenteditable="false" data-q="'+e(q)+'" data-a="'+e(a)+'"'+(key?' data-key="'+e(key)+'"':'')+'>'
+            +'<div class="qa-q">'+e(q)+'</div><div class="qa-a">'+e(a)+'</div>'
+            +'<button type="button" class="qa-x" title="Remove from note" onmousedown="event.preventDefault()" onclick="App.noteEdRemove(this)">&times;</button></div>'},
+    noteEdSet:function(el,v){var ls=String(v||'').split('\n'),h='',self=this;
+        for(var i=0;i<ls.length;i++){var l=ls[i];
+            if(l.indexOf('Q: ')===0&&ls[i+1]!=null&&ls[i+1].indexOf('A: ')===0){h+=self.noteEdCard(l.slice(3),ls[i+1].slice(3))+'<br>';i++;continue}
+            h+=self.esc(l)+(i<ls.length-1?'<br>':'')}
+        el.innerHTML=h;this._noteRange=null;if(el._sync)el._sync()},
+    noteEdRemove:function(btn){var c=btn.closest('.qa-card');if(!c)return;var n=c.nextSibling;if(n&&n.nodeName==='BR')n.remove();c.remove();
+        var el=document.getElementById('noteInput');if(el&&el._sync)el._sync()},
+    noteEdInsert:function(list){var el=document.getElementById('noteInput');if(!el||!list.length)return;var self=this;
+        var tmp=document.createElement('div');tmp.innerHTML=list.map(function(x){return self.noteEdCard(x.q,x.a,x.key)+'<br>'}).join('');
+        var r=this._noteRange;el.focus();
+        if(!r||!el.contains(r.startContainer)){r=document.createRange();r.selectNodeContents(el);r.collapse(false)}
+        // start on a new line when the caret sits right after text
+        var sc=r.startContainer,so=r.startOffset,bef=sc.nodeType===3?(so>0?sc:null):(so>0?sc.childNodes[so-1]:null);
+        if(bef&&bef.nodeType===3&&bef.nodeValue.slice(0,sc===bef?so:undefined).trim())tmp.insertBefore(document.createElement('br'),tmp.firstChild);
+        var last=tmp.lastChild,frag=document.createDocumentFragment();while(tmp.firstChild)frag.appendChild(tmp.firstChild);
+        r.deleteContents();r.insertNode(frag);
+        var s=window.getSelection(),nr=document.createRange();nr.setStartAfter(last);nr.collapse(true);s.removeAllRanges();s.addRange(nr);this._noteRange=nr.cloneRange();
+        if(el._sync)el._sync()},
+    /* the question as it reads right now, for a card */
+    tkQA:function(m,it){var v=this.tkAnswers(m)[it.key],chk=(it.type||'check')==='check';
+        return {q:it.q,a:chk?(v?'Done':'Not done'):(this.tkHas(v)?this.tkFmt(it,v):'(not answered)'),key:it.key}},
+    tkAddToNote:function(key){var m=this.notesMember();if(!m)return;var it=this.tkAllItems(this.tkPlan(m)).find(function(x){return x.key===key});
+        if(it)this.noteEdInsert([this.tkQA(m,it)])},
+    tkAddAllToNote:function(){var m=this.notesMember();if(!m)return;var self=this,plan=this.tkPlan(m),shown=this.tkShown(plan,this.tkAnswers(m));
+        this.noteEdInsert(shown.map(function(it){return self.tkQA(m,it)}))},
+    /* cards already in the note follow the answer when it changes */
+    noteEdRefresh:function(){var el=document.getElementById('noteInput'),m=this.notesMember();if(!el||!m)return;var self=this,cards=el.querySelectorAll('.qa-card[data-key]');if(!cards.length)return;
+        var all=this.tkAllItems(this.tkPlan(m));
+        cards.forEach(function(c){var it=all.find(function(x){return x.key===c.getAttribute('data-key')});if(!it)return;var a=self.tkQA(m,it).a;
+            c.setAttribute('data-a',a);var d=c.querySelector('.qa-a');if(d)d.textContent=a})},
     /* ===== NOTE CRUD (auto-saves to CSV) ===== */
     editingNoteId:null,
     saveOrAddNote:function(){
@@ -2781,7 +2845,7 @@ var App={
         if(!this.tkHas(val))delete a[key];else a[key]=val;
         m.extra=m.extra||{};if(Object.keys(a).length)m.extra['Tuck In Answers']=JSON.stringify(a);else delete m.extra['Tuck In Answers'];
         this.writeMemberCSV();var self=this;clearTimeout(this._tkRender);
-        this._tkRender=setTimeout(function(){self.renderTuckPane();if(self.currentView==='today')self.renderToday()},0)},
+        this._tkRender=setTimeout(function(){self.renderTuckPane();self.noteEdRefresh();if(self.currentView==='today')self.renderToday()},0)},
     tkPick:function(key,i){var m=this.notesMember();if(!m)return;var it=this.tkAllItems(this.tkPlan(m)).find(function(x){return x.key===key});if(!it)return;
         var opts=it.type==='yesno'?['Yes','No']:(it.options||[]),v=opts[i],cur=this.tkAnswers(m)[key];this.tkSetAnswer(key,cur===v?'':v)},
     tkNoteData:function(n){if(!n||!n.data)return null;if(typeof n.data==='object')return n.data;try{return JSON.parse(n.data)}catch(e){return null}},
@@ -2826,6 +2890,7 @@ var App={
             return '<div class="tk-sech">'+self.esc(t.title)+' <span>'+d+'/'+t.items.length+'</span></div>'+t.items.map(function(it){return self.tkItemHtml(m,it,ans[it.key])}).join('')}).join('')+'</div>';
         html+='<div class="tk-actions">'
             +(on?'<button class="btn btn-sm btn-tk" onclick="App.completeTuckIn()">Complete '+this.esc(this.tuckCall(m)||'tuck-in')+'</button>':'')
+            +'<button class="btn btn-sm" onmousedown="event.preventDefault()" onclick="App.tkAddAllToNote()">Add all to note</button>'
             +(Object.keys(ans).length?'<button class="btn btn-sm" onclick="App.tkClearAnswers()">Clear answers</button>':'')+'</div>';
         var sc=[el,el.parentNode].map(function(x){return x?x.scrollTop:0});el.innerHTML=html+'</div>';el.scrollTop=sc[0];if(el.parentNode)el.parentNode.scrollTop=sc[1]},
     tkItemHtml:function(m,it,v){var self=this,k=it.key,t=it.type||'check',prev=this.tkPrev(m,k),fl=this.tkFlag(it,v,prev),inp='';
@@ -2838,8 +2903,9 @@ var App={
         var cls='tk-qi'+(fl?' flag':'')+(this.tkHas(v)?' done':'')+(it.lvl?' tk-sub':''),st=it.lvl?' style="margin-left:'+Math.min(it.lvl,4)*22+'px"':'';
         var ifH=it.if?'<div class="tk-if">If '+this.esc(it.if.is)+'</div>':'';
         var cr=(it.critical||[]).filter(function(c){return self.tkCond(it,v,c.when)}).map(function(c){return '<div class="tk-crit">CRITICAL: '+self.esc(c.text)+'</div>'}).join('');
-        if(t==='check')return '<div class="'+cls+'"'+st+'>'+ifH+'<label class="tk-qi-check">'+inp+'<span>'+this.esc(it.q)+'</span></label>'+prevH+cr+'</div>';
-        return '<div class="'+cls+'"'+st+'>'+ifH+'<div class="tk-qi-q">'+this.esc(it.q)+(fl?' <span class="tk-flag-tag">FLAG</span>':'')+'</div><div class="tk-qi-in">'+inp+'</div>'+prevH+cr+'</div>'},
+        var addB='<button type="button" class="tk-add" title="Add this question and answer to the note" onmousedown="event.preventDefault()" onclick="App.tkAddToNote(\''+k+'\')">+ note</button>';
+        if(t==='check')return '<div class="'+cls+'"'+st+'>'+addB+ifH+'<label class="tk-qi-check">'+inp+'<span>'+this.esc(it.q)+'</span></label>'+prevH+cr+'</div>';
+        return '<div class="'+cls+'"'+st+'>'+addB+ifH+'<div class="tk-qi-q">'+this.esc(it.q)+(fl?' <span class="tk-flag-tag">FLAG</span>':'')+'</div><div class="tk-qi-in">'+inp+'</div>'+prevH+cr+'</div>'},
     tkClearAnswers:function(){var m=this.notesMember();if(!m||!confirm('Clear the answers for this call?'))return;if(m.extra)delete m.extra['Tuck In Answers'];this.writeMemberCSV();this.renderTuckPane()},
     tuckAdvance:function(m,call,today){var idx=this.TUCK_CALLS.indexOf(call),next=(idx!==-1&&call!==this.TUCK_AUTO_LAST&&idx<this.TUCK_CALLS.length-1)?this.TUCK_CALLS[idx+1]:'';
         m.extra=m.extra||{};m.extra['Last Tuck In Date']=today;delete m.extra['Tuck In Checks'];delete m.extra['Tuck In Answers'];
@@ -2861,7 +2927,9 @@ var App={
         var lines=[call+' — '+names.join(' + ')+' ('+(plan.phase==='initial'?'Initial':'Follow-up')+') — '+dt];
         crit.forEach(function(c){lines.push('CRITICAL: '+c)});
         if(flags.length)lines.push('FLAGS: '+flags.join('; '));
-        qa.forEach(function(x){lines.push('Q: '+x.q);lines.push('A: '+x.a)});
+        var box=document.getElementById('noteInput'),mine=(!this.editingNoteId&&box)?box.value:'';
+        if(mine)lines.push('',mine);else qa.forEach(function(x){lines.push('Q: '+x.q);lines.push('A: '+x.a)});
+        if(mine)box.value='';
         var data={v:2,call:call,phase:plan.phase,date:today,names:names,assess:plan.picked.map(function(a){return a.id}),answers:ans,flags:fk,criticals:crit,qa:qa};
         this.notes.push({id:String(this.nextNid++),memberId:m.memberId,ts:new Date().toISOString(),note:lines.join('\n'),kind:'tuckin',data:JSON.stringify(data)});
         var msg=this.tuckAdvance(m,call,today);this._tkTab=0;
@@ -2892,17 +2960,20 @@ var App={
     tkToggleSummary:function(id){this._tkSumOpen[id]=!this._tkSumOpen[id];this.renderNotesList()},
     tkCopySummary:function(id){var n=(this.notes||[]).find(function(x){return x.id===id});if(!n)return;var t=this.tkSummary(n),self=this;
         try{navigator.clipboard.writeText(t).then(function(){self.toast('Summary copied','success')},function(){self.toast('Could not copy','danger')})}catch(e){this.toast('Could not copy','danger')}},
-    tkNoteHtml:function(t){var self=this,ls=String(t||'').split('\n');
-        return ls.map(function(l,i){var e=self.esc(l);
-            if(i===0)return '<div class="tkn-h">'+e+'</div>';
-            if(l.indexOf('Q: ')===0)return '<div class="tkn-q">'+self.esc(l.slice(3))+'</div>';
-            if(l.indexOf('A: ')===0)return '<div class="tkn-a'+(/^A: \(not answered\)|^A: Not done/.test(l)?' miss':'')+'">'+self.esc(l.slice(3))+'</div>';
-            if(l.indexOf('CRITICAL:')===0)return '<div class="tkn-crit">'+e+'</div>';
-            if(l.indexOf('FLAGS:')===0||l.indexOf('⚠')===0)return '<div class="tkn-flag">'+e+'</div>';
-            if(/^— .* —$/.test(l))return '<div class="tkn-sec">'+self.esc(l.replace(/^— | —$/g,''))+'</div>';
-            if(l.indexOf('✓ ')===0)return '<div class="tkn-yes">'+e+'</div>';
-            if(l.indexOf('✗ ')===0)return '<div class="tkn-no">'+e+'</div>';
-            return '<div class="tkn-line">'+e+'</div>'}).join('')},
+    tkNoteHtml:function(t,noHead){var self=this,ls=String(t||'').split('\n'),out=[];
+        for(var i=0;i<ls.length;i++){var l=ls[i],e=self.esc(l);
+            if(i===0&&!noHead){out.push('<div class="tkn-h">'+e+'</div>');continue}
+            if(l.indexOf('Q: ')===0&&ls[i+1]!=null&&ls[i+1].indexOf('A: ')===0){var a=ls[i+1];
+                out.push('<div class="qa-card saved"><div class="qa-q">'+self.esc(l.slice(3))+'</div><div class="qa-a'+(/^A: \(not answered\)|^A: Not done/.test(a)?' miss':'')+'">'+self.esc(a.slice(3))+'</div></div>');i++;continue}
+            if(l.indexOf('Q: ')===0){out.push('<div class="tkn-q">'+self.esc(l.slice(3))+'</div>');continue}
+            if(l.indexOf('A: ')===0){out.push('<div class="tkn-a">'+self.esc(l.slice(3))+'</div>');continue}
+            if(l.indexOf('CRITICAL:')===0){out.push('<div class="tkn-crit">'+e+'</div>');continue}
+            if(l.indexOf('FLAGS:')===0||l.indexOf('⚠')===0){out.push('<div class="tkn-flag">'+e+'</div>');continue}
+            if(/^— .* —$/.test(l)){out.push('<div class="tkn-sec">'+self.esc(l.replace(/^— | —$/g,''))+'</div>');continue}
+            if(l.indexOf('✓ ')===0){out.push('<div class="tkn-yes">'+e+'</div>');continue}
+            if(l.indexOf('✗ ')===0){out.push('<div class="tkn-no">'+e+'</div>');continue}
+            out.push('<div class="tkn-line">'+(e||'&nbsp;')+'</div>')}
+        return out.join('')},
     copyNote:function(id){var n=(this.notes||[]).find(function(x){return x.id===id});if(!n)return;var self=this;
         try{navigator.clipboard.writeText(n.note).then(function(){self.toast('Copied','success')},function(){self.toast('Could not copy','danger')})}catch(e){this.toast('Could not copy','danger')}},
     /* --- writing assessments: plain text or JSON --- */
@@ -4315,7 +4386,7 @@ var App={
         var list=this.getNotesFor(this.notesForId),self=this;
         var el=document.getElementById('notesList');
         if(!list.length){el.innerHTML='<div class="notes-empty">No notes yet.<br>Write one on the left.</div>';return}
-        el.innerHTML=list.map(function(n){var isCall=n.kind==='call',isTk=n.kind==='tuckin',ctf=(!isTk&&n.ctype)?self.noteTypeFamily(n.ctype):'';return '<div class="note-card'+(isCall?' note-call':'')+(isTk?' note-tuckin':'')+(ctf?' note-ct ct-'+ctf:'')+'" id="nc-'+n.id+'"><div class="note-head"><span class="note-time">'+self.fmtTime(n.ts)+(isCall?'<span class="note-call-badge">'+App.icon('phone')+(n.talk?App.fmtTalk(n.talk):'Call')+'</span>':'')+(isTk?'<span class="note-tk-badge">Tuck-in</span>':'')+(isTk?'':self.noteTypeTag(n))+'</span><div>'+(isTk?'<button class="note-edit" onclick="App.copyNote(\''+n.id+'\')" title="Copy">&#10697;</button> ':'')+'<button class="note-edit" onclick="App.'+(isCall?'editCall':'editNote')+'(\''+n.id+'\')" title="Edit">&#9998;</button> <button class="note-del" onclick="App.deleteNote(\''+n.id+'\')" title="Delete">&times;</button></div></div><div class="note-text-wrap"><div class="note-text">'+(isTk?self.tkNoteHtml(n.note):self.esc(n.note))+'</div></div>'+(isTk&&n.data?self.tkNoteFoot(n):'')+'</div>'}).join('');
+        el.innerHTML=list.map(function(n){var isCall=n.kind==='call',isTk=n.kind==='tuckin',ctf=(!isTk&&n.ctype)?self.noteTypeFamily(n.ctype):'';return '<div class="note-card'+(isCall?' note-call':'')+(isTk?' note-tuckin':'')+(ctf?' note-ct ct-'+ctf:'')+'" id="nc-'+n.id+'"><div class="note-head"><span class="note-time">'+self.fmtTime(n.ts)+(isCall?'<span class="note-call-badge">'+App.icon('phone')+(n.talk?App.fmtTalk(n.talk):'Call')+'</span>':'')+(isTk?'<span class="note-tk-badge">Tuck-in</span>':'')+(isTk?'':self.noteTypeTag(n))+'</span><div>'+(isTk?'<button class="note-edit" onclick="App.copyNote(\''+n.id+'\')" title="Copy">&#10697;</button> ':'')+'<button class="note-edit" onclick="App.'+(isCall?'editCall':'editNote')+'(\''+n.id+'\')" title="Edit">&#9998;</button> <button class="note-del" onclick="App.deleteNote(\''+n.id+'\')" title="Delete">&times;</button></div></div><div class="note-text-wrap"><div class="note-text">'+(isTk?self.tkNoteHtml(n.note):(/^Q: .*\nA: /m.test(n.note)?self.tkNoteHtml(n.note,true):self.esc(n.note)))+'</div></div>'+(isTk&&n.data?self.tkNoteFoot(n):'')+'</div>'}).join('');
     },
     showDeleteModal:function(id){this.delId=id;var m=this.members.find(function(x){return x.id===id});document.getElementById('delName').textContent=m?m.name:'this member';document.getElementById('deleteModal').classList.add('open');this.lockScroll()},
     hideDeleteModal:function(){document.getElementById('deleteModal').classList.remove('open');this.unlockScroll();this.delId=null},
