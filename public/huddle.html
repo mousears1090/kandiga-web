@@ -758,6 +758,49 @@
         .note-as-chip:disabled{cursor:default}
         .note-as-chip:not(.on):not(:disabled):hover{border-color:var(--ctc);color:var(--ctc)}
         .note-as-chip.on{background:var(--ctc);border-color:var(--ctc);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+        /* tuck-in assessments */
+        .side-panel.wide{width:clamp(400px,36vw,620px)}
+        .tk-assess-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+        .tk-assess-l{font-size:11px;font-weight:750;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;margin-right:2px}
+        .tk-assess-chip{font:inherit;font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:999px;border:1px solid var(--tk-bd);background:var(--bg-1);color:var(--tk);cursor:pointer}
+        .tk-assess-chip.on{background:var(--tk);color:#fff;border-color:var(--tk)}
+        .tk-link{font:inherit;font-size:12px;font-weight:700;color:var(--t3);background:none;border:0;cursor:pointer;text-decoration:underline;margin-left:auto}
+        .tk-phase{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--t2)}
+        .tk-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--bd);padding-bottom:8px}
+        .tk-tab{font:inherit;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:9px;border:1px solid var(--bd);background:var(--bg-1);color:var(--t2);cursor:pointer}
+        .tk-tab span{font-size:11px;color:var(--t3);font-weight:800}
+        .tk-tab.on{background:var(--tk);border-color:var(--tk);color:#fff}.tk-tab.on span{color:rgba(255,255,255,.8)}
+        .tk-tab.full:not(.on){border-color:var(--grn-bd);color:var(--grn)}
+        .tk-tab.flag:not(.on){border-color:var(--red-bd);color:var(--red)}
+        .tk-qs{display:flex;flex-direction:column;gap:8px}
+        .tk-qi{padding:11px 13px;border:1px solid var(--bd);border-radius:11px;background:var(--bg-1)}
+        .tk-qi.done{border-color:var(--tk-bd)}
+        .tk-qi.flag{border-color:var(--red);background:var(--red-bg)}
+        .tk-qi-q{font-size:14.5px;font-weight:600;color:var(--t1);line-height:1.4;margin-bottom:7px}
+        .tk-qi-check{display:flex;align-items:flex-start;gap:10px;font-size:14.5px;color:var(--t1);cursor:pointer;line-height:1.4}
+        .tk-qi-check input{width:18px;height:18px;margin-top:1px;accent-color:var(--tk);flex:none}
+        .tk-qi-in{display:flex;gap:6px;flex-wrap:wrap}
+        .tk-opt{font:inherit;font-size:13px;font-weight:700;padding:6px 14px;border-radius:9px;border:1px solid var(--bd);background:var(--bg-1);color:var(--t2);cursor:pointer}
+        .tk-opt.on{background:var(--tk);border-color:var(--tk);color:#fff}
+        .tk-in{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--bd);border-radius:9px;width:140px;outline:none}
+        .tk-in:focus{border-color:var(--tk);box-shadow:0 0 0 3px var(--tk-bg)}
+        .tk-in-wide{width:100%}
+        .tk-prev{font-size:12px;color:var(--t3);margin-top:6px}
+        .tk-flag-tag{font-size:10px;font-weight:800;color:#fff;background:var(--red);border-radius:5px;padding:1px 6px;vertical-align:1px}
+        .tk-ed{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+        .tk-ed-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+        .tk-seg-tabs{display:inline-flex;border:1px solid var(--bd);border-radius:9px;overflow:hidden}
+        .tk-seg-tabs button{font:inherit;font-size:13px;font-weight:700;padding:6px 14px;border:0;background:var(--bg-1);color:var(--t2);cursor:pointer}
+        .tk-seg-tabs button.on{background:var(--tk);color:#fff}
+        .tk-ed-hint{font-size:11.5px;color:var(--t3);font-family:var(--mono)}
+        #tkEdTa{flex:1;min-height:260px;width:100%;font-family:var(--mono);font-size:13.5px;line-height:1.6;padding:14px;border:1px solid var(--bd);border-radius:10px;resize:none;outline:none}
+        #tkEdTa:focus{border-color:var(--tk);box-shadow:0 0 0 3px var(--tk-bg)}
+        .tk-ed-msg{font-size:12.5px;min-height:18px}.tk-ed-msg.ok{color:var(--grn)}.tk-ed-msg.bad{color:var(--red)}
+        .tk-prompt-ta{width:100%;height:46vh;font-family:var(--mono);font-size:12.5px;line-height:1.55;padding:12px;border:1px solid var(--bd);border-radius:10px;resize:vertical;background:var(--bg-2)}
+        .tkn-h{font-weight:800;color:var(--tk)}
+        .tkn-sec{font-weight:800;color:var(--t1);margin-top:8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+        .tkn-flag{color:var(--red);font-weight:700;margin-top:4px}
+        .tkn-yes{color:var(--t1)}.tkn-no{color:var(--t3)}.tkn-line{color:var(--t1)}
         .ct-other{--ctc:#64748b}.note-ct-tag.ct-other{color:#475569;background:#f8fafc;border-color:#cbd5e1}
         .tk-mini-row{display:flex;align-items:center;gap:8px;min-height:36px}
         .tk-toggle{display:flex!important;align-items:center;gap:7px;font-size:12px!important;color:var(--t2)!important;text-transform:none!important;letter-spacing:0!important;font-weight:600!important;cursor:pointer}
@@ -1256,6 +1299,36 @@
             </div>
             </div>
         </div>
+    </div>
+</div>
+
+<!-- TUCK-IN ASSESSMENTS EDITOR -->
+<div class="mo mo-top" id="tkEditModal" onclick="if(event.target===this)App.hideTkEditor()">
+    <div class="modal" style="display:flex;flex-direction:column;height:90vh">
+        <div class="mh"><h2>Tuck-in assessments</h2><div style="display:flex;gap:8px;align-items:center">
+            <button class="btn btn-sm" onclick="App.showTkPrompt()" title="Prompt to make an assessment with Copilot">&#9432; Copilot prompt</button>
+            <button class="mx" onclick="App.hideTkEditor()">&times;</button></div></div>
+        <div class="mb tk-ed">
+            <div class="tk-ed-bar">
+                <div class="tk-seg-tabs"><button id="tkEdTabText" onclick="App.tkEdSwitch('text')">Plain text</button><button id="tkEdTabJson" onclick="App.tkEdSwitch('json')">JSON</button></div>
+                <label class="btn btn-sm">Load file<input type="file" accept=".json,.txt" style="display:none" onchange="App.tkEdLoad(this)"></label>
+                <span class="tk-ed-hint"># Name &middot; ## Initial / ## Follow-up &middot; Intro: &middot; [Section] &middot; question | type | flag:</span>
+            </div>
+            <textarea id="tkEdTa" spellcheck="false" oninput="App.tkEdCheck()"></textarea>
+            <div id="tkEdMsg" class="tk-ed-msg"></div>
+        </div>
+        <div class="mf"><button class="btn" onclick="App.hideTkEditor()">Cancel</button><button class="btn btn-tk" onclick="App.saveTkEditor()">Save assessments</button></div>
+    </div>
+</div>
+<!-- COPILOT PROMPT -->
+<div class="mo mo-top" id="tkPromptModal" style="z-index:1200" onclick="if(event.target===this)App.hideTkPrompt()">
+    <div class="modal">
+        <div class="mh"><h2>&#9432; Make an assessment with Copilot</h2><button class="mx" onclick="App.hideTkPrompt()">&times;</button></div>
+        <div class="mb" style="display:flex;flex-direction:column;gap:10px">
+            <p style="font-size:13px;color:var(--t2);margin:0">Copy this into Copilot, change the last line to the patients you mean, then paste Copilot's answer into the editor (Plain text) and Save.</p>
+            <textarea id="tkPromptText" readonly class="tk-prompt-ta"></textarea>
+        </div>
+        <div class="mf"><button class="btn" onclick="App.hideTkPrompt()">Close</button><button class="btn btn-tk" onclick="App.copyTkPrompt()">Copy prompt</button></div>
     </div>
 </div>
 
@@ -1905,7 +1978,7 @@ var TIER_ORDER={Gold:0,Silver:1,Bronze:2,Copper:3,Steel:4};
 var HUDDLE_ID_COLS=['Huddle Member ID','Huddle Name','Huddle PCP','Huddle Case Manager','Huddle Tier'];
 var HUDDLE_COLS=['Huddle Status','Times Discussed','Last Discussed','Huddle Notes'];
 var HUDDLE_PREP_COLS=['Prep Age','Prep Sex','Prep Plan','Prep Last HRA Date','Prep HRA Due Date','Prep Primary Provider','Prep Attributed Provider','Prep History','Prep Care Plan','Prep Missed Appointments 12M','Prep Most Recent Appointment','Prep ER Visits 12M','Prep IP Admissions 12M','Prep Most Recent ER/IP','Prep Recent Authorizations','Prep Appointments','Prep Admissions','Prep Assigned Tasks','Prep Custom Rows','Prep Date','Prep Date History','Prep Last Readout','Prep Last Prepared Date','Prep Notes'];
-var MEMBER_COL_DEFAULTS=['ID','Member ID','Name','PCP','Case Manager','Tier','Call Type','Next Call','Review During Daily','Daily Review Until','active','hintTitle','hintLabel','hint','noteMemberID','noteTimestamp','note','noteKind','noteTalkSeconds','noteCallType'];
+var MEMBER_COL_DEFAULTS=['ID','Member ID','Name','PCP','Case Manager','Tier','Call Type','Next Call','Review During Daily','Daily Review Until','active','hintTitle','hintLabel','hint','noteMemberID','noteTimestamp','note','noteKind','noteTalkSeconds','noteCallType','noteData'];
 function normHeader(h){return String(h||'').trim().toLowerCase().replace(/\s+/g,' ')}
 function isHuddleCol(h){var n=normHeader(h);return n.indexOf('prep ')===0||n==='huddle member id'||n==='huddle name'||n==='huddle pcp'||n==='huddle case manager'||n==='huddle tier'||n==='huddle status'||n==='times discussed'||n==='last discussed'||n==='huddle notes'}
 function uniqPush(arr,v){if(v!=null&&String(v).trim()&&arr.indexOf(v)===-1)arr.push(v)}
@@ -2049,6 +2122,7 @@ var App={
                 if(nh==='note')vals[i]=n.note;
                 if(nh==='notekind')vals[i]=n.kind||'';
                 if(nh==='notecalltype')vals[i]=n.ctype||'';
+                if(nh==='notedata')vals[i]=n.data?(typeof n.data==='string'?n.data:JSON.stringify(n.data)):'';
                 if(nh==='notetalkseconds')vals[i]=n.talk||'';
             });
             csv+=vals.map(csvF).join(',')+'\n';
@@ -2146,13 +2220,14 @@ var App={
         // Find hint column indexes
         this.hintTitleCol=-1;this.hintLabelCol=-1;this.hintCol=-1;
         // Find note column indexes
-        this.noteMemberIdCol=-1;this.noteTimestampCol=-1;this.noteCol=-1;this.activeCol=-1;this.settingsCol=-1;this.noteKindCol=-1;this.noteTalkCol=-1;this.noteCallTypeCol=-1;
+        this.noteMemberIdCol=-1;this.noteTimestampCol=-1;this.noteCol=-1;this.activeCol=-1;this.settingsCol=-1;this.noteKindCol=-1;this.noteTalkCol=-1;this.noteCallTypeCol=-1;this.noteDataCol=-1;
         this.appSettings={};
         for(var c=0;c<headers.length;c++){
             var lc=headers[c].toLowerCase();
             if(lc==='app settings')this.settingsCol=c;
             if(lc==='notekind')this.noteKindCol=c;
             if(lc==='notecalltype')this.noteCallTypeCol=c;
+            if(lc==='notedata')this.noteDataCol=c;
             if(lc==='notetalkseconds')this.noteTalkCol=c;
             if(lc==='hinttitle')this.hintTitleCol=c;
             if(lc==='hintlabel')this.hintLabelCol=c;
@@ -2182,6 +2257,7 @@ var App={
                 var nk=self.noteKindCol>=0?(r[self.noteKindCol]||'').trim():'';if(nk)nObj.kind=nk;
                 var nt=self.noteTalkCol>=0?(r[self.noteTalkCol]||'').trim():'';if(nt)nObj.talk=nt;
                 var nct=self.noteCallTypeCol>=0?(r[self.noteCallTypeCol]||'').trim():'';if(nct)nObj.ctype=nct;
+                var ndt=self.noteDataCol>=0?(r[self.noteDataCol]||'').trim():'';if(ndt)nObj.data=ndt;
                 self.notes.push(nObj);
             }else if(memberId||hasHuddleData){
                 var m={id:id||String(self.nextMid++),memberId:memberId,
@@ -2506,7 +2582,7 @@ var App={
     /* ===== TEAMS — same patients + shared notes; per-team work state (calls, reminders, huddle).
        Stored in the same CSV as namespaced columns "[Team X] <field>". ===== */
     activeTeam:'Team 1',
-    teamFields:function(){var base=['Next Call','Call Type','Reminder At','Reminder Note','Review During Daily','Daily Review Until','Tuck In Due Date','Tuck In Week Date','Tuck In Call','Tuck In Checks','Last Tuck In Date'];
+    teamFields:function(){var base=['Next Call','Call Type','Reminder At','Reminder Note','Review During Daily','Daily Review Until','Tuck In Due Date','Tuck In Week Date','Tuck In Call','Tuck In Checks','Tuck In Answers','Last Tuck In Date'];
         // never treat an already-namespaced "[Team X] ..." column (or bookkeeping columns) as a team field —
         // that is what produced "[Team 2] [Team 1] ..." columns doubling on every switch
         return base.concat(this.huddleHeaders||[]).filter(function(v,i,a){return v&&a.indexOf(v)===i&&v.charAt(0)!=='['&&v!=='Active Team'&&v!=='App Settings'})},
@@ -2649,6 +2725,198 @@ var App={
         return 'other'},
     noteTypeTag:function(n){if(!n||!n.ctype)return '';var f=this.noteTypeFamily(n.ctype);
         return '<span class="note-ct-tag ct-'+f+'" title="Call type when this note was saved">'+this.esc(n.ctype)+'</span>'},
+    /* ===== TUCK-IN ASSESSMENTS — written by you (plain text or JSON), stored in the App Settings row (tuckAssessments).
+       A patient's picks are in "Tuck In Assessments"; answers in progress in "Tuck In Answers"; a completed call keeps
+       its answers in the note's noteData column so the next call can show "last time". ===== */
+    _tkTab:0,_tkEdFmt:'text',
+    tkSlug:function(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48)},
+    tkAssessments:function(){var s=this.appSettings||{};return Array.isArray(s.tuckAssessments)?s.tuckAssessments:[]},
+    tkPatientAssess:function(m){var v=m&&m.extra&&m.extra['Tuck In Assessments'];if(!v)return [];try{var a=JSON.parse(v);return Array.isArray(a)?a:[]}catch(e){return []}},
+    tkUsesAssess:function(m){var ids=this.tkPatientAssess(m);return this.tkAssessments().some(function(a){return ids.indexOf(a.id)!==-1})},
+    tkPhase:function(m){var c=this.tuckCall(m);return (!c||c==='Tuck-in x1')?'initial':'followup'},
+    tkItemKey:function(it){return this.tkSlug(it.id||it.q)},
+    tkPlan:function(m){var self=this,ids=this.tkPatientAssess(m),ph=this.tkPhase(m);
+        var picked=this.tkAssessments().filter(function(a){return ids.indexOf(a.id)!==-1});
+        var intro=[],seenI={},secs=[],secMap={},seen={};
+        picked.forEach(function(a){var p=a[ph]||{};if(!(p.intro||[]).length&&!(p.sections||[]).length)p=a[ph==='initial'?'followup':'initial']||{};
+            (p.intro||[]).forEach(function(t){var k='intro-'+self.tkSlug(t);if(t&&!seenI[k]){seenI[k]=1;intro.push({key:k,q:t,type:'check'})}});
+            (p.sections||[]).forEach(function(s){var title=String(s.title||'Questions').trim(),tk=title.toLowerCase(),sec=secMap[tk];
+                if(!sec){sec={title:title,items:[]};secMap[tk]=sec;secs.push(sec)}
+                (s.items||[]).forEach(function(it){var k=self.tkItemKey(it);if(!k||seen[k])return;seen[k]=1;sec.items.push(Object.assign({},it,{key:k}))})})});
+        return {picked:picked,phase:ph,intro:intro,sections:secs.filter(function(s){return s.items.length})}},
+    tkAllItems:function(plan){var out=plan.intro.slice();plan.sections.forEach(function(s){out=out.concat(s.items)});return out},
+    tkAnswers:function(m){var v=m&&m.extra&&m.extra['Tuck In Answers'];if(!v)return {};try{return JSON.parse(v)||{}}catch(e){return {}}},
+    tkHas:function(v){return v!==undefined&&v!==null&&v!==''&&v!==false},
+    tuckProgress:function(m){if(!this.tkUsesAssess(m))return this.tuckProgressSimple(m);var self=this,ans=this.tkAnswers(m),all=this.tkAllItems(this.tkPlan(m));
+        return {done:all.filter(function(it){return self.tkHas(ans[it.key])}).length,total:all.length}},
+    tkSetAnswer:function(key,val){var m=this.notesMember();if(!m)return;var a=this.tkAnswers(m);
+        if((a[key]===undefined&&!this.tkHas(val))||a[key]===val)return;   // nothing changed (e.g. a second change event on blur)
+        if(!this.tkHas(val))delete a[key];else a[key]=val;
+        m.extra=m.extra||{};if(Object.keys(a).length)m.extra['Tuck In Answers']=JSON.stringify(a);else delete m.extra['Tuck In Answers'];
+        this.writeMemberCSV();var self=this;clearTimeout(this._tkRender);
+        this._tkRender=setTimeout(function(){self.renderTuckPane();if(self.currentView==='today')self.renderToday()},0)},
+    tkPick:function(key,i){var m=this.notesMember();if(!m)return;var it=this.tkAllItems(this.tkPlan(m)).find(function(x){return x.key===key});if(!it)return;
+        var opts=it.type==='yesno'?['Yes','No']:(it.options||[]),v=opts[i],cur=this.tkAnswers(m)[key];this.tkSetAnswer(key,cur===v?'':v)},
+    tkNoteData:function(n){if(!n||!n.data)return null;if(typeof n.data==='object')return n.data;try{return JSON.parse(n.data)}catch(e){return null}},
+    tkPrev:function(m,key){var best=null,self=this;(this.notes||[]).forEach(function(n){if(n.memberId!==m.memberId||n.kind!=='tuckin')return;
+            var d=self.tkNoteData(n);if(!d||!d.answers||!(key in d.answers))return;if(!best||String(n.ts)>String(best.ts))best={val:d.answers[key],ts:n.ts}});
+        return best},
+    tkFmt:function(it,v){if(it.type==='check')return v?'Yes':'No';return String(v)},
+    tkFlag:function(it,val,prev){if(!this.tkHas(val)&&it.type!=='check')return false;var f=String(it.flag||'').trim().toLowerCase();if(!f)return false;
+        if(it.type==='check')return (f==='unchecked'||f==='no')?false:(f==='checked'||f==='yes')?!!val:false;
+        var v=String(val).trim().toLowerCase(),num=parseFloat(val),mm;
+        if((mm=/^(up|down)\s*([\d.]+)$/.exec(f))){var pv=prev?parseFloat(prev.val):NaN;if(isNaN(num)||isNaN(pv))return false;return mm[1]==='up'?num-pv>=parseFloat(mm[2]):pv-num>=parseFloat(mm[2])}
+        if((mm=/^(>=|<=|>|<)\s*([\d.]+)$/.exec(f))){if(isNaN(num))return false;var t=parseFloat(mm[2]);return mm[1]==='>'?num>t:mm[1]==='<'?num<t:mm[1]==='>='?num>=t:num<=t}
+        return f.split(/\s+or\s+|,/).map(function(x){return x.trim()}).indexOf(v)!==-1},
+    tkShortDate:function(ts){var d=new Date(ts);return isNaN(d)?'':(d.getMonth()+1)+'/'+d.getDate()},
+    tkToggleAssess:function(id){var m=this.notesMember();if(!m)return;var ids=this.tkPatientAssess(m),i=ids.indexOf(id);if(i===-1)ids.push(id);else ids.splice(i,1);
+        m.extra=m.extra||{};if(ids.length)m.extra['Tuck In Assessments']=JSON.stringify(ids);else delete m.extra['Tuck In Assessments'];
+        this._tkTab=0;this.writeMemberCSV();this.renderSidePanel();if(this.currentView==='today')this.renderToday()},
+    tkSetTab:function(i){this._tkTab=i;this.renderTuckPane()},
+    renderTuckPane:function(){if(!this.tkAssessments().length)return this.renderTuckPaneSimple();
+        var el=document.getElementById('tuckPane');if(!el)return;var m=this.notesMember(),self=this;
+        if(!m){el.innerHTML='<div class="tk-pane"><div class="tk-empty">No patient open</div></div>';return}
+        var on=this.tuckActive(m),st=this.tuckState(m),ids=this.tkPatientAssess(m),all=this.tkAssessments();
+        var stTxt=!on?'Not on tuck-in calls':st==='overdue'?'Overdue':st==='today'?'Due today':st==='week'?'This week':'Upcoming';
+        var html='<div class="tk-pane"><div class="tk-top"><div class="tk-top-row"><span class="tk-call big">'+this.esc(on?(this.tuckCall(m)||'Tuck-in'):'Tuck-in')+'</span>'
+            +'<span class="tk-status'+(st==='overdue'?' overdue':'')+'">'+stTxt+'</span>'
+            +(on&&this.tuckDue(m)?'<span class="tk-meta" style="margin-left:auto">'+this.esc(this.isoShort(this.tuckDue(m)))+'</span>':'')+'</div>'
+            +(on?'':'<div class="tk-actions"><button class="btn btn-sm btn-tk" onclick="App.startTuckFromPanel()">Start tuck-in (Tuck-in x1, today)</button></div>')
+            +'<div class="tk-assess-row"><span class="tk-assess-l">Assessment</span>'
+            +all.map(function(a){var sel=ids.indexOf(a.id)!==-1;return '<button class="tk-assess-chip'+(sel?' on':'')+'" onclick="App.tkToggleAssess(\''+a.id+'\')">'+(sel?'&#10003; ':'')+self.esc(a.name)+'</button>'}).join('')
+            +'<button class="tk-link" onclick="App.openTkEditor()">Edit</button></div></div>';
+        if(!this.tkUsesAssess(m)){el.innerHTML=html+'<div class="tk-empty">Pick the assessment for this patient above (pick more than one if they have more than one condition).</div></div>';return}
+        var plan=this.tkPlan(m),ans=this.tkAnswers(m),tabs=[];
+        if(plan.intro.length)tabs.push({title:'Introduction',items:plan.intro});
+        plan.sections.forEach(function(s){tabs.push(s)});
+        if(this._tkTab>=tabs.length)this._tkTab=0;
+        var pr=this.tuckProgress(m);
+        html+='<div class="tk-phase"><b>'+(plan.phase==='initial'?'Initial call':'Follow-up call')+'</b> · '+this.esc(plan.picked.map(function(a){return a.name}).join(' + '))
+            +'<span class="tk-prog" style="margin-left:auto"><span class="tk-bar"><i style="width:'+(pr.total?Math.round(pr.done/pr.total*100):0)+'%"></i></span>'+pr.done+'/'+pr.total+'</span></div>';
+        html+='<div class="tk-tabs">'+tabs.map(function(t,i){var d=t.items.filter(function(it){return self.tkHas(ans[it.key])}).length,full=d===t.items.length;
+            var fl=t.items.some(function(it){return self.tkFlag(it,ans[it.key],self.tkPrev(m,it.key))});
+            return '<button class="tk-tab'+(i===self._tkTab?' on':'')+(full?' full':'')+(fl?' flag':'')+'" onclick="App.tkSetTab('+i+')">'+self.esc(t.title)+' <span>'+d+'/'+t.items.length+'</span></button>'}).join('')+'</div>';
+        var cur=tabs[this._tkTab]||{items:[]};
+        html+='<div class="tk-qs">'+cur.items.map(function(it){return self.tkItemHtml(m,it,ans[it.key])}).join('')+'</div>';
+        html+='<div class="tk-actions">'+(this._tkTab<tabs.length-1?'<button class="btn btn-sm" onclick="App.tkSetTab('+(this._tkTab+1)+')">Next: '+this.esc(tabs[this._tkTab+1].title)+' &rarr;</button>':'')
+            +(on?'<button class="btn btn-sm btn-tk" onclick="App.completeTuckIn()">Complete '+this.esc(this.tuckCall(m)||'tuck-in')+'</button>':'')
+            +(Object.keys(ans).length?'<button class="btn btn-sm" onclick="App.tkClearAnswers()">Clear answers</button>':'')+'</div>';
+        el.innerHTML=html+'</div>'},
+    tkItemHtml:function(m,it,v){var self=this,k=it.key,t=it.type||'check',prev=this.tkPrev(m,k),fl=this.tkFlag(it,v,prev),inp='';
+        if(t==='check')inp='<input type="checkbox"'+(v?' checked':'')+' onchange="App.tkSetAnswer(\''+k+'\',this.checked)">';
+        else if(t==='yesno'||t==='choice'){var opts=t==='yesno'?['Yes','No']:(it.options||[]);
+            inp=opts.map(function(o,i){return '<button class="tk-opt'+(v===o?' on':'')+'" onclick="App.tkPick(\''+k+'\','+i+')">'+self.esc(o)+'</button>'}).join('')}
+        else if(t==='number')inp='<input type="number" step="any" inputmode="decimal" class="tk-in" value="'+this.esc(v||'')+'" onchange="App.tkSetAnswer(\''+k+'\',this.value)">';
+        else inp='<input type="text" class="tk-in tk-in-wide" value="'+this.esc(v||'')+'" onchange="App.tkSetAnswer(\''+k+'\',this.value)">';
+        var prevH=prev?'<div class="tk-prev">last time: '+this.esc(this.tkFmt(it,prev.val))+' &middot; '+this.tkShortDate(prev.ts)+'</div>':'';
+        var cls='tk-qi'+(fl?' flag':'')+(this.tkHas(v)?' done':'');
+        if(t==='check')return '<div class="'+cls+'"><label class="tk-qi-check">'+inp+'<span>'+this.esc(it.q)+'</span></label>'+prevH+'</div>';
+        return '<div class="'+cls+'"><div class="tk-qi-q">'+this.esc(it.q)+(fl?' <span class="tk-flag-tag">FLAG</span>':'')+'</div><div class="tk-qi-in">'+inp+'</div>'+prevH+'</div>'},
+    tkClearAnswers:function(){var m=this.notesMember();if(!m||!confirm('Clear the answers for this call?'))return;if(m.extra)delete m.extra['Tuck In Answers'];this.writeMemberCSV();this.renderTuckPane()},
+    tuckAdvance:function(m,call,today){var idx=this.TUCK_CALLS.indexOf(call),next=(idx!==-1&&call!==this.TUCK_AUTO_LAST&&idx<this.TUCK_CALLS.length-1)?this.TUCK_CALLS[idx+1]:'';
+        m.extra=m.extra||{};m.extra['Last Tuck In Date']=today;delete m.extra['Tuck In Checks'];delete m.extra['Tuck In Answers'];
+        if(next){var nd=this.isoAddDays(this.tuckDue(m)||today,7);m.extra['Tuck In Call']=next;m.extra['Tuck In Due Date']=nd;m.extra['Tuck In Week Date']=this.weekStartISO(nd);
+            return call+' done — '+next+' booked for '+this.isoShort(nd)}
+        this.clearTuck(m);m.extra['Last Tuck In Date']=today;return call+' done — tuck-in finished'},
+    completeTuckIn:function(){var m=this.notesMember();if(!m)return;if(!this.tkUsesAssess(m))return this.completeTuckInSimple();
+        var self=this,plan=this.tkPlan(m),ans=this.tkAnswers(m),call=this.tuckCall(m)||'Tuck-in',all=this.tkAllItems(plan);
+        var missing=all.filter(function(it){return !self.tkHas(ans[it.key])}).length;
+        if(missing&&!confirm(missing+' of '+all.length+' not answered yet. Complete '+call+' anyway?'))return;
+        var flags=[],body=[],fk=[];
+        if(plan.intro.length){body.push('— Introduction —');plan.intro.forEach(function(it){body.push((ans[it.key]?'✓ ':'✗ ')+it.q)})}
+        plan.sections.forEach(function(s){body.push('— '+s.title+' —');s.items.forEach(function(it){var v=ans[it.key],prev=self.tkPrev(m,it.key);
+            if(it.type==='check')body.push((v?'✓ ':'✗ ')+it.q);else body.push(it.q+' '+(self.tkHas(v)?self.tkFmt(it,v):'(not answered)'));
+            if(self.tkFlag(it,v,prev)){fk.push(it.key);flags.push(it.q+' '+self.tkFmt(it,v)+(prev&&/^(up|down)/i.test(String(it.flag||''))?' (last '+self.tkFmt(it,prev.val)+')':''))}})});
+        var head=call+' completed — '+plan.picked.map(function(a){return a.name}).join(' + ')+' ('+(plan.phase==='initial'?'Initial':'Follow-up')+')';
+        var lines=[head];if(flags.length)lines.push('⚠ FLAGS: '+flags.join('; '));lines=lines.concat(body);
+        var today=this.pacificNowInput().slice(0,10);
+        var data={v:1,call:call,phase:plan.phase,assess:plan.picked.map(function(a){return a.id}),answers:ans,flags:fk};
+        this.notes.push({id:String(this.nextNid++),memberId:m.memberId,ts:new Date().toISOString(),note:lines.join('\n'),kind:'tuckin',data:JSON.stringify(data)});
+        var msg=this.tuckAdvance(m,call,today);this._tkTab=0;
+        this.writeMemberCSV();this.renderNotesList();this.afterTuckChange();this.toast(msg,'success')},
+    tkNoteHtml:function(t){var self=this,ls=String(t||'').split('\n');
+        return ls.map(function(l,i){var e=self.esc(l);
+            if(i===0)return '<div class="tkn-h">'+e+'</div>';
+            if(/^— .* —$/.test(l))return '<div class="tkn-sec">'+self.esc(l.replace(/^— | —$/g,''))+'</div>';
+            if(l.indexOf('⚠')===0)return '<div class="tkn-flag">'+e+'</div>';
+            if(l.indexOf('✓ ')===0)return '<div class="tkn-yes">'+e+'</div>';
+            if(l.indexOf('✗ ')===0)return '<div class="tkn-no">'+e+'</div>';
+            return '<div class="tkn-line">'+e+'</div>'}).join('')},
+    copyNote:function(id){var n=(this.notes||[]).find(function(x){return x.id===id});if(!n)return;var self=this;
+        try{navigator.clipboard.writeText(n.note).then(function(){self.toast('Copied','success')},function(){self.toast('Could not copy','danger')})}catch(e){this.toast('Could not copy','danger')}},
+    /* --- writing assessments: plain text or JSON --- */
+    tkNormalize:function(raw){var self=this,errs=[],used={},list=[];
+        (raw||[]).forEach(function(a,ai){if(!a||typeof a!=='object'){errs.push('Assessment '+(ai+1)+' is not valid');return}
+            var name=String(a.name||a.title||'').trim();if(!name){errs.push('Assessment '+(ai+1)+' needs a name');return}
+            var id=self.tkSlug(a.id||name)||('a'+ai),base=id,n=2;while(used[id])id=base+'-'+(n++);used[id]=1;
+            function phase(p,label){p=p||{};var out={intro:[],sections:[]};
+                (p.intro||[]).forEach(function(t){t=String(t||'').trim();if(t)out.intro.push(t)});
+                (p.sections||[]).forEach(function(s,si){var sec={title:String(s.title||s.name||'Questions').trim(),items:[]};
+                    (s.items||s.questions||[]).forEach(function(it){if(typeof it==='string')it={q:it};var q=String(it.q||it.question||it.text||'').trim();if(!q){errs.push(name+' '+label+': a question has no text');return}
+                        var t=String(it.type||'check').toLowerCase().replace(/[^a-z\/]/g,'');t={'yes/no':'yesno',yesno:'yesno',checkbox:'check',check:'check',number:'number',numeric:'number',choice:'choice',select:'choice',options:'choice',text:'text'}[t]||'check';
+                        var o={q:q,type:t};if(it.id)o.id=String(it.id);
+                        if(t==='choice'){var op=Array.isArray(it.options)?it.options:String(it.options||'').split(',');o.options=op.map(function(x){return String(x).trim()}).filter(Boolean);if(!o.options.length)errs.push(name+': "'+q+'" needs options')}
+                        if(it.flag!=null&&String(it.flag).trim())o.flag=String(it.flag).trim();sec.items.push(o)});
+                    if(sec.items.length)out.sections.push(sec)});
+                return out}
+            var init=phase(a.initial||a.Initial,'Initial'),fu=phase(a.followup||a.followUp||a['follow-up']||a.follow_up||a.FollowUp,'Follow-up');
+            if(!init.intro.length&&!init.sections.length&&!fu.intro.length&&!fu.sections.length)errs.push(name+' has no questions');
+            list.push({id:id,name:name,initial:init,followup:fu})});
+        return {list:list,errors:errs}},
+    tkParseText:function(txt){var raw=[],a=null,ph='initial',sec=null,errs=[];
+        function fresh(n){return {name:n,initial:{intro:[],sections:[]},followup:{intro:[],sections:[]}}}
+        String(txt||'').split(/\r?\n/).forEach(function(line,i){var l=line.trim(),mm;if(!l||l.indexOf('//')===0)return;
+            if((mm=/^#\s*([^#].*)$/.exec(l))){a=fresh(mm[1].trim());raw.push(a);ph='initial';sec=null;return}
+            if(!a){a=fresh('Assessment');raw.push(a)}
+            if((mm=/^##\s*(.+)$/.exec(l))){ph=/follow/i.test(mm[1])?'followup':'initial';sec=null;return}
+            if((mm=/^intro\s*:\s*(.+)$/i.exec(l))){a[ph].intro.push(mm[1].trim());return}
+            if((mm=/^\[(.+)\]$/.exec(l))){sec={title:mm[1].trim(),items:[]};a[ph].sections.push(sec);return}
+            var parts=l.split('|').map(function(x){return x.trim()}),it={q:parts[0],type:'check'};
+            parts.slice(1).forEach(function(p){var lp=p.toLowerCase();
+                if(lp==='yesno'||lp==='yes/no')it.type='yesno';else if(lp==='number')it.type='number';else if(lp==='text')it.type='text';else if(lp==='check'||lp==='checkbox')it.type='check';
+                else if(lp.indexOf('choice:')===0){it.type='choice';it.options=p.slice(7).split(',').map(function(x){return x.trim()}).filter(Boolean)}
+                else if(lp.indexOf('flag:')===0)it.flag=p.slice(5).trim();
+                else if(lp.indexOf('id:')===0)it.id=p.slice(3).trim();
+                else errs.push('Line '+(i+1)+': not sure what "'+p+'" means')});
+            if(!sec){sec={title:'Questions',items:[]};a[ph].sections.push(sec)}
+            sec.items.push(it)});
+        var r=this.tkNormalize(raw);r.errors=errs.concat(r.errors);return r},
+    tkParseJson:function(txt){var j;try{j=JSON.parse(txt)}catch(e){return {list:[],errors:['JSON is not valid: '+e.message]}}
+        var raw=Array.isArray(j)?j:(j&&Array.isArray(j.assessments))?j.assessments:[j];return this.tkNormalize(raw)},
+    tkToText:function(list){var out=[];(list||[]).forEach(function(a,ai){if(ai)out.push('');out.push('# '+a.name);
+            ['initial','followup'].forEach(function(ph){var p=a[ph]||{};if(!(p.intro||[]).length&&!(p.sections||[]).length)return;
+                out.push('## '+(ph==='initial'?'Initial':'Follow-up'));(p.intro||[]).forEach(function(t){out.push('Intro: '+t)});
+                (p.sections||[]).forEach(function(s){out.push('['+s.title+']');(s.items||[]).forEach(function(it){var l=it.q;
+                    if(it.type&&it.type!=='check')l+=' | '+(it.type==='choice'?'choice: '+(it.options||[]).join(', '):it.type);
+                    if(it.flag)l+=' | flag: '+it.flag;if(it.id)l+=' | id: '+it.id;out.push(l)})})})});
+        return out.join('\n')},
+    tkToJson:function(list){return JSON.stringify(list||[],null,2)},
+    openTkEditor:function(){this._tkEdFmt='text';var ta=document.getElementById('tkEdTa');ta.value=this.tkToText(this.tkAssessments());
+        if(!ta.value)ta.value='';ta.placeholder=this.TK_EXAMPLE;this.tkEdTabs();document.getElementById('tkEdMsg').textContent='';
+        document.getElementById('tkEditModal').classList.add('open');setTimeout(function(){ta.focus()},50)},
+    hideTkEditor:function(){document.getElementById('tkEditModal').classList.remove('open')},
+    tkEdTabs:function(){var f=this._tkEdFmt;document.getElementById('tkEdTabText').classList.toggle('on',f==='text');document.getElementById('tkEdTabJson').classList.toggle('on',f==='json')},
+    tkEdParse:function(){var t=document.getElementById('tkEdTa').value;if(!t.trim())return {list:[],errors:[]};return this._tkEdFmt==='json'?this.tkParseJson(t):this.tkParseText(t)},
+    tkEdSwitch:function(f){if(f===this._tkEdFmt)return;var r=this.tkEdParse(),msg=document.getElementById('tkEdMsg');
+        if(r.errors.length){msg.textContent='Fix this first: '+r.errors.join(' · ');msg.className='tk-ed-msg bad';return}
+        this._tkEdFmt=f;document.getElementById('tkEdTa').value=f==='json'?this.tkToJson(r.list):this.tkToText(r.list);msg.textContent='';this.tkEdTabs()},
+    tkEdLoad:function(input){var file=input.files[0];if(!file)return;var self=this,rd=new FileReader();
+        rd.onload=function(e){var t=String(e.target.result||'');self._tkEdFmt=/^\s*[\[{]/.test(t)?'json':'text';document.getElementById('tkEdTa').value=t;self.tkEdTabs();self.tkEdCheck()};rd.readAsText(file);input.value=''},
+    tkEdCheck:function(){var r=this.tkEdParse(),msg=document.getElementById('tkEdMsg');
+        if(r.errors.length){msg.textContent=r.errors.join(' · ');msg.className='tk-ed-msg bad'}
+        else{var q=0;r.list.forEach(function(a){['initial','followup'].forEach(function(p){q+=a[p].intro.length;a[p].sections.forEach(function(s){q+=s.items.length})})});
+            msg.textContent=r.list.length?('Looks good: '+r.list.map(function(a){return a.name}).join(', ')+' — '+q+' questions'):'';msg.className='tk-ed-msg ok'}
+        return r},
+    saveTkEditor:function(){var r=this.tkEdCheck();if(r.errors.length)return;
+        this.appSettings=this.appSettings||{};this.appSettings.tuckAssessments=r.list;
+        this.writeMemberCSV();this.hideTkEditor();this.toast(r.list.length?'Assessments saved':'Assessments removed','success');
+        var mo=document.getElementById('notesModal');if(mo&&mo.classList.contains('open'))this.renderSidePanel()},
+    showTkPrompt:function(){document.getElementById('tkPromptText').value=this.TK_PROMPT;document.getElementById('tkPromptModal').classList.add('open')},
+    hideTkPrompt:function(){document.getElementById('tkPromptModal').classList.remove('open')},
+    copyTkPrompt:function(){var t=document.getElementById('tkPromptText'),self=this;t.select();
+        try{navigator.clipboard.writeText(t.value).then(function(){self.toast('Prompt copied — paste it into Copilot','success')},function(){document.execCommand('copy');self.toast('Prompt copied','success')})}catch(e){document.execCommand('copy');this.toast('Prompt copied','success')}},
+    TK_EXAMPLE:'# CHF\n## Initial\nIntro: Introduce yourself and the tuck-in program\nIntro: Confirm name and date of birth\n[Symptoms]\nWeight today (lb)? | number | flag: up 3\nShort of breath? | yesno | flag: yes\nSwelling in legs or feet? | choice: None, Mild, Worse | flag: Worse\n[Medications]\nPicked up all new medications? | yesno | flag: no\nReviewed water pill timing\n## Follow-up\nIntro: Remind them who you are\n[Symptoms]\nWeight today (lb)? | number | flag: up 3\nShort of breath? | yesno | flag: yes',
+    TK_PROMPT:'Write a tuck-in phone call assessment for my Member Manager app.\nReply with ONLY the assessment in this exact plain-text format (no markdown, no bullets, no explanation):\n\n# <assessment name, for example CHF>\n## Initial\nIntro: <something I must say or confirm at the start of the first call>\nIntro: <another one>\n[<section title, for example Symptoms>]\n<question>\n<question> | yesno | flag: yes\n<question> | number | flag: up 3\n<question> | choice: <option 1>, <option 2>, <option 3> | flag: <option that is a warning sign>\n<question> | text\n## Follow-up\n(same layout, for the 2nd, 3rd and follow-up calls: shorter, checks progress since last call)\n\nRules:\n- One question per line, short, in plain words I can read to a patient.\n- Answer types go after a | : yesno, number, choice: a, b, c, or text. A question with no type is a checkbox (something I must make sure I asked or did).\n- flag is optional and marks an answer that needs attention: yes or no for yesno; one or more options for choice (separate with " or "); for number: up 3 (rose 3 or more since last call), down 5, > 100, < 90.\n- Section titles go in [square brackets]. Group questions into a few clear sections.\n- The Initial call introduces the tuck-in program and covers everything once; the Follow-up call checks for changes.\n- Do not use the | character anywhere except as the separator.\n\nMake the assessment for: <describe the patients, for example adults recently discharged with congestive heart failure>',
     /* ===== TUCK-IN CALLS — work like regular calls, per team, in the same CSV:
        "Tuck In Call" (Initial, Call 1, Call 2, ...), "Tuck In Week Date" (Monday of the week it counts for),
        "Tuck In Due Date" (the day to call; move it to today, tomorrow, anything), "Tuck In Checks" (ticked job-aid items),
@@ -2666,7 +2934,7 @@ var App={
     tuckLast:function(m){return (m&&m.extra&&m.extra['Last Tuck In Date'])||''},
     tuckActive:function(m){return !!(this.tuckDue(m)||this.tuckWeek(m))},
     tuckChecks:function(m){var v=m&&m.extra&&m.extra['Tuck In Checks'];if(!v)return [];try{var a=JSON.parse(v);return Array.isArray(a)?a:[]}catch(e){return []}},
-    tuckProgress:function(m){var items=this.tuckChecklist(),c=this.tuckChecks(m),n=items.filter(function(it){return c.indexOf(it)!==-1}).length;return {done:n,total:items.length}},
+    tuckProgressSimple:function(m){var items=this.tuckChecklist(),c=this.tuckChecks(m),n=items.filter(function(it){return c.indexOf(it)!==-1}).length;return {done:n,total:items.length}},
     isoAddDays:function(iso,n){var p=String(iso).split('-');var d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n));return d.toISOString().slice(0,10)},
     isoDow:function(iso){var p=String(iso).split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay()},
     weekStartISO:function(iso){return this.isoAddDays(iso,-((this.isoDow(iso)+6)%7))},          // Monday
@@ -2716,7 +2984,7 @@ var App={
     tdTkSearchInput:function(v){this._tdTkQuery=v||'';var el=document.getElementById('tdTkList');if(el)el.innerHTML=this.tdTkRows();
         var c=document.getElementById('tdTkCount');if(c){var q=this._tdTkQuery.trim();
             c.textContent=q?(this.tdTkMatches().length+' found'):String(this.tdTuckList().length)}},
-    clearTuck:function(m){if(!m.extra)return;['Tuck In Due Date','Tuck In Week Date','Tuck In Call','Tuck In Checks'].forEach(function(k){delete m.extra[k]})},
+    clearTuck:function(m){if(!m.extra)return;['Tuck In Due Date','Tuck In Week Date','Tuck In Call','Tuck In Checks','Tuck In Answers'].forEach(function(k){delete m.extra[k]})},
     startTuck:function(m){var today=this.pacificNowInput().slice(0,10);m.extra=m.extra||{};
         if(!this.tuckCall(m))m.extra['Tuck In Call']=this.TUCK_CALLS[0];
         if(!this.tuckWeek(m))m.extra['Tuck In Week Date']=this.weekStartISO(today);
@@ -2764,8 +3032,9 @@ var App={
             +'<button class="side-tab'+(t==='hints'?' on':'')+'" onclick="App.setSideTab(\'hints\')">Quick Reference</button>';
         document.getElementById('tuckPane').style.display=t==='tuck'?'':'none';
         document.getElementById('hintsPane').style.display=t==='tuck'?'none':'';
+        var hp=document.getElementById('hintsPanel');if(hp)hp.classList.toggle('wide',t==='tuck'&&this.tkAssessments().length>0);
         if(t==='tuck')this.renderTuckPane()},
-    renderTuckPane:function(){var el=document.getElementById('tuckPane');if(!el)return;var m=this.notesMember(),self=this;
+    renderTuckPaneSimple:function(){var el=document.getElementById('tuckPane');if(!el)return;var m=this.notesMember(),self=this;
         if(!m){el.innerHTML='<div class="tk-pane"><div class="tk-empty">No patient open</div></div>';return}
         var items=this.tuckChecklist(),checks=this.tuckChecks(m),pr=this.tuckProgress(m),st=this.tuckState(m),on=this.tuckActive(m);
         var stTxt=!on?'Not on tuck-in calls':st==='overdue'?'Overdue':st==='today'?'Due today':st==='week'?'This week':'Upcoming';
@@ -2804,7 +3073,7 @@ var App={
         var items=ta.value.split('\n').map(function(x){return x.trim()}).filter(function(x,i,a){return x&&a.indexOf(x)===i});
         this.appSettings=this.appSettings||{};this.appSettings.tuckChecklist=items;
         this._tkEditing=false;this.writeMemberCSV();this.afterTuckChange();this.toast('Job aid saved','success')},
-    completeTuckIn:function(){var m=this.notesMember();if(!m)return;var items=this.tuckChecklist(),c=this.tuckChecks(m);
+    completeTuckInSimple:function(){var m=this.notesMember();if(!m)return;var items=this.tuckChecklist(),c=this.tuckChecks(m);
         if(items.length&&!c.length&&!confirm('Nothing on the job aid is ticked yet. Complete this tuck-in call anyway?'))return;
         var call=this.tuckCall(m)||'Tuck-in',wk=this.tuckWeek(m);
         var lines=[call+' completed'];
@@ -3410,7 +3679,7 @@ var App={
     // empty columns that are safe to drop: not built-in member/note/huddle/team columns
     droppableEmptyCols:function(colList){
         var core=['id','member id','name','tier','next call','call type','case manager','cm','active','notememberid','notetimestamp','note','app settings','active team',
-            'hinttitle','hintlabel','hint','review during daily','daily review until','reminder at','reminder note','notekind','notetalkseconds','notecalltype'];
+            'hinttitle','hintlabel','hint','review during daily','daily review until','reminder at','reminder note','notekind','notetalkseconds','notecalltype','notedata'];
         return colList.filter(function(c){return !c.filled&&c.name!=='Note (rows)'}).map(function(c){return c.name})
             .filter(function(h){var lc=h.toLowerCase();return core.indexOf(lc)===-1&&!isHuddleCol(h)&&HUDDLE_PREP_COLS.indexOf(h)===-1&&HUDDLE_COLS.indexOf(h)===-1&&HUDDLE_ID_COLS.indexOf(h)===-1&&lc.indexOf('[team ')!==0});
     },
@@ -3967,7 +4236,7 @@ var App={
         var list=this.getNotesFor(this.notesForId),self=this;
         var el=document.getElementById('notesList');
         if(!list.length){el.innerHTML='<div class="notes-empty">No notes yet.<br>Write one on the left.</div>';return}
-        el.innerHTML=list.map(function(n){var isCall=n.kind==='call',isTk=n.kind==='tuckin',ctf=(!isTk&&n.ctype)?self.noteTypeFamily(n.ctype):'';return '<div class="note-card'+(isCall?' note-call':'')+(isTk?' note-tuckin':'')+(ctf?' note-ct ct-'+ctf:'')+'" id="nc-'+n.id+'"><div class="note-head"><span class="note-time">'+self.fmtTime(n.ts)+(isCall?'<span class="note-call-badge">'+App.icon('phone')+(n.talk?App.fmtTalk(n.talk):'Call')+'</span>':'')+(isTk?'<span class="note-tk-badge">Tuck-in</span>':'')+(isTk?'':self.noteTypeTag(n))+'</span><div><button class="note-edit" onclick="App.'+(isCall?'editCall':'editNote')+'(\''+n.id+'\')" title="Edit">&#9998;</button> <button class="note-del" onclick="App.deleteNote(\''+n.id+'\')" title="Delete">&times;</button></div></div><div class="note-text-wrap"><div class="note-text">'+self.esc(n.note)+'</div></div></div>'}).join('');
+        el.innerHTML=list.map(function(n){var isCall=n.kind==='call',isTk=n.kind==='tuckin',ctf=(!isTk&&n.ctype)?self.noteTypeFamily(n.ctype):'';return '<div class="note-card'+(isCall?' note-call':'')+(isTk?' note-tuckin':'')+(ctf?' note-ct ct-'+ctf:'')+'" id="nc-'+n.id+'"><div class="note-head"><span class="note-time">'+self.fmtTime(n.ts)+(isCall?'<span class="note-call-badge">'+App.icon('phone')+(n.talk?App.fmtTalk(n.talk):'Call')+'</span>':'')+(isTk?'<span class="note-tk-badge">Tuck-in</span>':'')+(isTk?'':self.noteTypeTag(n))+'</span><div>'+(isTk?'<button class="note-edit" onclick="App.copyNote(\''+n.id+'\')" title="Copy">&#10697;</button> ':'')+'<button class="note-edit" onclick="App.'+(isCall?'editCall':'editNote')+'(\''+n.id+'\')" title="Edit">&#9998;</button> <button class="note-del" onclick="App.deleteNote(\''+n.id+'\')" title="Delete">&times;</button></div></div><div class="note-text-wrap"><div class="note-text">'+(isTk?self.tkNoteHtml(n.note):self.esc(n.note))+'</div></div></div>'}).join('');
     },
     showDeleteModal:function(id){this.delId=id;var m=this.members.find(function(x){return x.id===id});document.getElementById('delName').textContent=m?m.name:'this member';document.getElementById('deleteModal').classList.add('open');this.lockScroll()},
     hideDeleteModal:function(){document.getElementById('deleteModal').classList.remove('open');this.unlockScroll();this.delId=null},
@@ -6285,7 +6554,7 @@ var App={
                     var nmid=String(r[0]||'').trim();
                     var ts=String(r[1]||'').trim();
                     var note=String(r[2]||'').trim();
-                    if(nmid&&note){var xo={id:String(i+1),memberId:nmid,ts:ts,note:note};var xk=String(r[3]||'').trim(),xt=String(r[4]||'').trim(),xc=String(r[5]||'').trim();if(xk)xo.kind=xk;if(xt)xo.talk=xt;if(xc)xo.ctype=xc;self.notes.push(xo)}
+                    if(nmid&&note){var xo={id:String(i+1),memberId:nmid,ts:ts,note:note};var xk=String(r[3]||'').trim(),xt=String(r[4]||'').trim(),xc=String(r[5]||'').trim(),xd=String(r[6]||'').trim();if(xd)xo.data=xd;if(xk)xo.kind=xk;if(xt)xo.talk=xt;if(xc)xo.ctype=xc;self.notes.push(xo)}
                 });
                 var nmx=0;self.notes.forEach(function(n){var v=parseInt(n.id);if(!isNaN(v)&&v>nmx)nmx=v});self.nextNid=nmx+1;
             }
@@ -6334,8 +6603,8 @@ var App={
         if(!this.xlMode||!this.excelWb)return Promise.resolve();
         var map=this.xlMap||this.getXlMap();
         if(map.noteSheet<0)return Promise.resolve();
-        var aoa=[['Member ID','Timestamp','Note','Kind','Talk Seconds','Call Type']];
-        this.notes.forEach(function(n){aoa.push([n.memberId,n.ts,n.note,n.kind||'',n.talk||'',n.ctype||''])});
+        var aoa=[['Member ID','Timestamp','Note','Kind','Talk Seconds','Call Type','Data']];
+        this.notes.forEach(function(n){aoa.push([n.memberId,n.ts,n.note,n.kind||'',n.talk||'',n.ctype||'',n.data?(typeof n.data==='string'?n.data:JSON.stringify(n.data)):''])});
         var nws=XLSX.utils.aoa_to_sheet(aoa);
         this.excelWb.Sheets[this.excelWb.SheetNames[map.noteSheet]]=nws;
         return this.saveExcelFile();
