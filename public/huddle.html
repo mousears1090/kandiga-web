@@ -1430,14 +1430,8 @@
         </div>
         <!-- TUCK-IN IMPORT -->
         <div class="mb import-panel" id="impPanelTuck" style="display:none;flex:1;overflow-y:auto">
-            <p style="color:var(--t2);font-size:13px;margin-bottom:14px">Puts patients from this file on tuck-in calls. Anyone not in your member list yet is <b>added to your normal member list</b> (Member ID, name, CM, tier) and put on tuck-in. Patients already in your list are matched by Member ID (or name) and only their tuck-in is changed.</p>
+            <p style="color:var(--t2);font-size:13px;margin-bottom:14px">Everyone in this file goes on tuck-in calls. New patients are <b>added to your patient list</b> too. Patients already on tuck-in are <b>left alone</b>.</p>
             <div id="tkImpMappings" class="fg" style="margin-bottom:16px"></div>
-            <div class="tk-imp-box">
-                <div class="tk-imp-h">Which patients</div>
-                <label class="tk-imp-opt"><input type="radio" name="tkImpMode" value="notTuck" checked onchange="App.tkImpUpdate()"><span><b>New patients + my patients not on tuck-in yet</b> — new patients are added to your list and put on tuck-in; patients already in your list start tuck-in if they aren't on it. Anyone already on tuck-in is left alone.</span></label>
-                <label class="tk-imp-opt"><input type="radio" name="tkImpMode" value="newOnly" onchange="App.tkImpUpdate()"><span><b>New patients only</b> — only people not in your member list yet: they are added to it and put on tuck-in. Everyone already in your list is skipped.</span></label>
-                <label class="tk-imp-opt"><input type="radio" name="tkImpMode" value="all" onchange="App.tkImpUpdate()"><span><b>Everyone in the file</b> — same as the first, and anyone already on tuck-in is reset to the call, week and date below (asks first).</span></label>
-            </div>
             <div class="tk-imp-box">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
                     <div class="tk-imp-h" style="margin:0">Filters</div>
@@ -2871,7 +2865,6 @@ var App={
         document.getElementById('tkImpDate').value=today;
         document.getElementById('tkImpDateCol').innerHTML='<option value="-1">-- None (use the date above) --</option>'
             +cols.map(function(c,i){return '<option value="'+i+'">'+self.esc(c)+'</option>'}).join('');
-        document.querySelector('input[name=tkImpMode][value=notTuck]').checked=true;
         this.tkImpFilterN=0;document.getElementById('tkImpFilters').innerHTML='<div class="tk-imp-none">No filters — every row is considered</div>';
         this.tkImpUpdate();
         document.getElementById('importModal').classList.add('open');this.lockScroll()},
@@ -2921,7 +2914,7 @@ var App={
             rows=rows.filter(function(r){return ok[(r[ci]||'').trim()]})});
         return rows},
     tkImpIdx:function(k){var el=document.getElementById('tkImp_'+k);return el?parseInt(el.value,10):-1},
-    tkImpPlan:function(){var self=this,mode=(document.querySelector('input[name=tkImpMode]:checked')||{}).value||'notTuck';
+    tkImpPlan:function(){var self=this,mode='notTuck';
         var mi=this.tkImpIdx('memberId'),di=parseInt(document.getElementById('tkImpDateCol').value,10);
         var all=this.tkImpRows,rows=this.tkImpFiltered(),seen={};
         var plan={add:[],start:[],reset:[],skipOn:0,skipExisting:0,skipBlank:0,dup:0,filtered:all.length-rows.length,mode:mode};
