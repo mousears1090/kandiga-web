@@ -786,6 +786,10 @@
         .tk-in{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--bd);border-radius:9px;width:140px;outline:none}
         .tk-in:focus{border-color:var(--tk);box-shadow:0 0 0 3px var(--tk-bg)}
         .tk-in-wide{width:100%}
+        .tk-long{display:block;min-height:76px;resize:vertical;line-height:1.45;font-size:14px}
+        .tk-sel{width:auto;min-width:160px;background:var(--bg-1);color:var(--t1)}.tk-date{width:170px;background:var(--bg-1);color:var(--t1)}
+        .tk-grp{display:flex;flex-wrap:wrap;gap:10px 14px;width:100%}
+        .tk-grp-f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--t3)}.tk-grp-f.wide{flex-basis:100%}
         .tk-prev{font-size:12px;color:var(--t3);margin-top:6px}
         .tk-flag-tag{font-size:10px;font-weight:800;color:#fff;background:var(--red);border-radius:5px;padding:1px 6px;vertical-align:1px}
         .tk-ed{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
@@ -815,7 +819,9 @@
         .qa-card{position:relative;margin:6px 0;padding:8px 34px 8px 12px;border:1px solid var(--tk-bd);border-left:4px solid var(--tk);border-radius:9px;background:var(--tk-bg);user-select:none;white-space:normal}
         .qa-card.saved{padding-right:12px}
         .qa-q{font-weight:700;color:var(--t1);font-size:13.5px;line-height:1.4}
-        .qa-a{color:var(--t2);font-size:14px;line-height:1.45}.qa-a.miss{color:var(--t3);font-style:italic}
+        .qa-a{color:var(--t2);font-size:14px;line-height:1.45;white-space:pre-line}
+        #noteInput .qa-a{cursor:text;border-radius:6px;padding:2px 4px;margin:0 -4px}#noteInput .qa-a:hover{background:var(--bg-1)}
+        .qa-card.editing{border-color:var(--tk)}.qa-edit{display:block;width:100%;min-height:44px;font:inherit;font-size:14px;line-height:1.45;padding:7px 9px;border:1px solid var(--tk-bd);border-radius:8px;background:var(--bg-1);color:var(--t1);outline:none;resize:vertical;user-select:text}.qa-a.miss{color:var(--t3);font-style:italic}
         .qa-x{position:absolute;top:5px;right:6px;width:22px;height:22px;border:0;border-radius:6px;background:transparent;color:var(--t3);font-size:16px;line-height:1;cursor:pointer}
         .qa-x:hover{background:var(--bg-3);color:var(--red)}
         .tk-qi{position:relative}
@@ -1337,7 +1343,7 @@
             <div class="tk-ed-bar">
                 <div class="tk-seg-tabs"><button id="tkEdTabText" onclick="App.tkEdSwitch('text')">Plain text</button><button id="tkEdTabJson" onclick="App.tkEdSwitch('json')">JSON</button></div>
                 <label class="btn btn-sm">Load file<input type="file" accept=".json,.txt" style="display:none" onchange="App.tkEdLoad(this)"></label>
-                <span class="tk-ed-hint"># Name &middot; ## Initial / ## Follow-up &middot; Intro: &middot; [Section] &middot; question | type | flag: | summary: &middot; (indent) If No: question &middot; If No: CRITICAL: text</span>
+                <span class="tk-ed-hint"># Name &middot; ## Initial / ## Follow-up &middot; Intro: &middot; [Section] &middot; question | type | flag: | summary: &middot; types: yesno, number, text, longtext, date, choice: a, b, dropdown: Call 1, Call 2, fields: Admit date (date), Chief complaint (text) &middot; (indent) If No: question &middot; If No: CRITICAL: text</span>
             </div>
             <textarea id="tkEdTa" spellcheck="false" oninput="App.tkEdCheck()"></textarea>
             <div id="tkEdMsg" class="tk-ed-msg"></div>
@@ -2366,7 +2372,7 @@ var App={
         Object.defineProperty(el,'value',{get:function(){return self.noteEdGet(el)},set:function(v){self.noteEdSet(el,v)}});
         function sync(){el.classList.toggle('empty',!el.textContent.trim()&&!el.querySelector('.qa-card'))}
         el.addEventListener('input',sync);
-        el.addEventListener('paste',function(e){e.preventDefault();var t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
+        el.addEventListener('paste',function(e){if(e.target&&e.target.tagName==='TEXTAREA')return;e.preventDefault();var t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
         document.addEventListener('selectionchange',function(){var s=window.getSelection();if(s.rangeCount&&el.contains(s.anchorNode))self._noteRange=s.getRangeAt(0).cloneRange()});
         el._sync=sync},
     noteEdGet:function(el){var out='';
@@ -2374,20 +2380,29 @@ var App={
         function walk(n){n.childNodes.forEach(function(c){
             if(c.nodeType===3){out+=c.nodeValue.replace(/\u00a0/g,' ');return}
             if(c.nodeType!==1)return;
-            if(c.classList.contains('qa-card')){nl();out+='Q: '+c.getAttribute('data-q')+'\nA: '+c.getAttribute('data-a')+'\n';return}
+            if(c.classList.contains('qa-card')){var ed=c.querySelector('textarea.qa-edit');nl();out+='Q: '+c.getAttribute('data-q')+'\nA: '+String(ed?(ed.value.trim()||'(not answered)'):c.getAttribute('data-a')).replace(/\n/g,'\n   ')+'\n';return}
             if(c.tagName==='BR'){if(!(c.previousSibling&&c.previousSibling.nodeType===1&&c.previousSibling.classList.contains('qa-card')))out+='\n';return}
             if(c.tagName==='DIV'||c.tagName==='P'){nl();walk(c);return}
             walk(c)})}
         walk(el);return out.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()},
     noteEdCard:function(q,a,key){var e=this.esc;
         return '<div class="qa-card" contenteditable="false" data-q="'+e(q)+'" data-a="'+e(a)+'"'+(key?' data-key="'+e(key)+'"':'')+'>'
-            +'<div class="qa-q">'+e(q)+'</div><div class="qa-a">'+e(a)+'</div>'
+            +'<div class="qa-q">'+e(q)+'</div><div class="qa-a" title="Click to type" onmousedown="event.preventDefault()" onclick="App.noteEdEditCard(this)">'+e(a)+'</div>'
             +'<button type="button" class="qa-x" title="Remove from note" onmousedown="event.preventDefault()" onclick="App.noteEdRemove(this)">&times;</button></div>'},
     noteEdSet:function(el,v){var ls=String(v||'').split('\n'),h='',self=this;
         for(var i=0;i<ls.length;i++){var l=ls[i];
-            if(l.indexOf('Q: ')===0&&ls[i+1]!=null&&ls[i+1].indexOf('A: ')===0){h+=self.noteEdCard(l.slice(3),ls[i+1].slice(3))+'<br>';i++;continue}
+            if(l.indexOf('Q: ')===0&&ls[i+1]!=null&&ls[i+1].indexOf('A: ')===0){var ea=ls[i+1].slice(3);i++;while(ls[i+1]!=null&&ls[i+1].indexOf('   ')===0){ea+='\n'+ls[i+1].slice(3);i++}h+=self.noteEdCard(l.slice(3),ea)+'<br>';continue}
             h+=self.esc(l)+(i<ls.length-1?'<br>':'')}
         el.innerHTML=h;this._noteRange=null;if(el._sync)el._sync()},
+    noteEdEditCard:function(div){var c=div.closest('.qa-card');if(!c||c.querySelector('textarea.qa-edit'))return;var self=this,cur=c.getAttribute('data-a')||'';
+        if(/^\(not answered\)$|^Not done$/.test(cur))cur='';var ta=document.createElement('textarea');ta.className='qa-edit';ta.value=cur;ta.rows=Math.max(2,cur.split('\n').length+1);ta.placeholder='Type the answer...';
+        div.textContent='';div.appendChild(ta);c.classList.add('editing');self.tkGrow(ta);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
+        ta.addEventListener('input',function(){self.tkGrow(ta)});
+        ta.addEventListener('keydown',function(e){if(e.key==='Escape'||(e.key==='Enter'&&(e.ctrlKey||e.metaKey))){e.preventDefault();ta.blur()}e.stopPropagation()});
+        ta.addEventListener('blur',function(){self.noteEdCardDone(ta)})},
+    noteEdCardDone:function(ta){var c=ta.closest('.qa-card'),div=ta.parentNode;if(!c||!div)return;var v=ta.value.replace(/\s+$/,'').replace(/^\s+/,'');
+        c.setAttribute('data-a',v||'(not answered)');c.removeAttribute('data-key');c.classList.remove('editing');c.classList.add('edited');
+        div.textContent=v||'(not answered)';div.classList.toggle('miss',!v);var el=document.getElementById('noteInput');if(el&&el._sync)el._sync()},
     noteEdRemove:function(btn){var c=btn.closest('.qa-card');if(!c)return;var n=c.nextSibling;if(n&&n.nodeName==='BR')n.remove();c.remove();
         var el=document.getElementById('noteInput');if(el&&el._sync)el._sync()},
     noteEdInsert:function(list){var el=document.getElementById('noteInput');if(!el||!list.length)return;var self=this;
@@ -2409,6 +2424,8 @@ var App={
     tkAddAllToNote:function(){var m=this.notesMember();if(!m)return;var self=this,plan=this.tkPlan(m),shown=this.tkShown(plan,this.tkAnswers(m));
         this.noteEdInsert(shown.map(function(it){return self.tkQA(m,it)}))},
     /* cards already in the note follow the answer when it changes */
+    tkAddFilledToNote:function(){var m=this.notesMember();if(!m)return;var self=this,ans=this.tkAnswers(m),shown=this.tkShown(this.tkPlan(m),ans).filter(function(it){return self.tkHas(ans[it.key])});
+        if(!shown.length)return this.toast('Nothing filled in yet','danger');this.noteEdInsert(shown.map(function(it){return self.tkQA(m,it)}))},
     noteEdRefresh:function(){var el=document.getElementById('noteInput'),m=this.notesMember();if(!el||!m)return;var self=this,cards=el.querySelectorAll('.qa-card[data-key]');if(!cards.length)return;
         var all=this.tkAllItems(this.tkPlan(m));
         cards.forEach(function(c){var it=all.find(function(x){return x.key===c.getAttribute('data-key')});if(!it)return;var a=self.tkQA(m,it).a;
@@ -2837,23 +2854,31 @@ var App={
             if(self.tkCond(it,ans[it.key],c.when)&&out.indexOf(c.text)===-1)out.push(c.text)})});return out},
     tkAllItems:function(plan){var out=plan.intro.slice();plan.sections.forEach(function(s){out=out.concat(s.items)});return out},
     tkAnswers:function(m){var v=m&&m.extra&&m.extra['Tuck In Answers'];if(!v)return {};try{return JSON.parse(v)||{}}catch(e){return {}}},
-    tkHas:function(v){return v!==undefined&&v!==null&&v!==''&&v!==false},
+    tkHas:function(v){if(v&&typeof v==='object'){var self=this;return Object.keys(v).some(function(k){return self.tkHas(v[k])})}return v!==undefined&&v!==null&&v!==''&&v!==false},
+    tkDate:function(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||''));return m?(+m[2])+'/'+(+m[3])+'/'+m[1]:String(v||'')},
+    tkOne:function(v){return String(v==null?'':v).replace(/\s*\n+\s*/g,'; ')},
     tuckProgress:function(m){if(!this.tkUsesAssess(m))return this.tuckProgressSimple(m);var self=this,ans=this.tkAnswers(m),all=this.tkShown(this.tkPlan(m),ans);
         return {done:all.filter(function(it){return self.tkHas(ans[it.key])}).length,total:all.length}},
     tkSetAnswer:function(key,val){var m=this.notesMember();if(!m)return;var a=this.tkAnswers(m);
-        if((a[key]===undefined&&!this.tkHas(val))||a[key]===val)return;   // nothing changed (e.g. a second change event on blur)
+        if((a[key]===undefined&&!this.tkHas(val))||JSON.stringify(a[key])===JSON.stringify(val))return;   // nothing changed (e.g. a second change event on blur)
         if(!this.tkHas(val))delete a[key];else a[key]=val;
         m.extra=m.extra||{};if(Object.keys(a).length)m.extra['Tuck In Answers']=JSON.stringify(a);else delete m.extra['Tuck In Answers'];
         this.writeMemberCSV();var self=this;clearTimeout(this._tkRender);
         this._tkRender=setTimeout(function(){self.renderTuckPane();self.noteEdRefresh();if(self.currentView==='today')self.renderToday()},0)},
+    tkSetField:function(key,fx,val){var m=this.notesMember();if(!m)return;var it=this.tkAllItems(this.tkPlan(m)).find(function(x){return x.key===key});if(!it||!it.fields||!it.fields[fx])return;var label=it.fields[fx].label,cur=this.tkAnswers(m)[key],o={};
+        if(cur&&typeof cur==='object')Object.keys(cur).forEach(function(k){o[k]=cur[k]});if(String(val).trim())o[label]=val;else delete o[label];
+        this.tkSetAnswer(key,this.tkHas(o)?o:'')},
+    tkGrow:function(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'},
     tkPick:function(key,i){var m=this.notesMember();if(!m)return;var it=this.tkAllItems(this.tkPlan(m)).find(function(x){return x.key===key});if(!it)return;
         var opts=it.type==='yesno'?['Yes','No']:(it.options||[]),v=opts[i],cur=this.tkAnswers(m)[key];this.tkSetAnswer(key,cur===v?'':v)},
     tkNoteData:function(n){if(!n||!n.data)return null;if(typeof n.data==='object')return n.data;try{return JSON.parse(n.data)}catch(e){return null}},
     tkPrev:function(m,key){var best=null,self=this;(this.notes||[]).forEach(function(n){if(n.memberId!==m.memberId||n.kind!=='tuckin')return;
             var d=self.tkNoteData(n);if(!d||!d.answers||!(key in d.answers))return;if(!best||String(n.ts)>String(best.ts))best={val:d.answers[key],ts:n.ts}});
         return best},
-    tkFmt:function(it,v){if(it.type==='check')return v?'Yes':'No';return String(v)},
-    tkFlag:function(it,val,prev){if(!this.tkHas(val)&&it.type!=='check')return false;var f=String(it.flag||'').trim().toLowerCase();if(!f)return false;
+    tkFmt:function(it,v){var self=this;if(it.type==='check')return v?'Yes':'No';if(it.type==='date')return this.tkDate(v);
+        if(it.type==='group'){v=v&&typeof v==='object'?v:{};return (it.fields||[]).filter(function(f){return self.tkHas(v[f.label])}).map(function(f){return f.label+': '+(f.type==='date'?self.tkDate(v[f.label]):String(v[f.label]))}).join('\n')}
+        return String(v)},
+    tkFlag:function(it,val,prev){if(it.type==='group'||it.type==='longtext'||it.type==='date')return false;if(!this.tkHas(val)&&it.type!=='check')return false;var f=String(it.flag||'').trim().toLowerCase();if(!f)return false;
         if(it.type==='check')return (f==='unchecked'||f==='no')?false:(f==='checked'||f==='yes')?!!val:false;
         var v=String(val).trim().toLowerCase(),num=parseFloat(val),mm;
         if((mm=/^(up|down)\s*([\d.]+)$/.exec(f))){var pv=prev?parseFloat(prev.val):NaN;if(isNaN(num)||isNaN(pv))return false;return mm[1]==='up'?num-pv>=parseFloat(mm[2]):pv-num>=parseFloat(mm[2])}
@@ -2890,6 +2915,7 @@ var App={
             return '<div class="tk-sech">'+self.esc(t.title)+' <span>'+d+'/'+t.items.length+'</span></div>'+t.items.map(function(it){return self.tkItemHtml(m,it,ans[it.key])}).join('')}).join('')+'</div>';
         html+='<div class="tk-actions">'
             +(on?'<button class="btn btn-sm btn-tk" onclick="App.completeTuckIn()">Complete '+this.esc(this.tuckCall(m)||'tuck-in')+'</button>':'')
+            +'<button class="btn btn-sm" onmousedown="event.preventDefault()" onclick="App.tkAddFilledToNote()">Add all filled to note</button>'
             +'<button class="btn btn-sm" onmousedown="event.preventDefault()" onclick="App.tkAddAllToNote()">Add all to note</button>'
             +(Object.keys(ans).length?'<button class="btn btn-sm" onclick="App.tkClearAnswers()">Clear answers</button>':'')+'</div>';
         var sc=[el,el.parentNode].map(function(x){return x?x.scrollTop:0});el.innerHTML=html+'</div>';el.scrollTop=sc[0];if(el.parentNode)el.parentNode.scrollTop=sc[1]},
@@ -2897,9 +2923,20 @@ var App={
         if(t==='check')inp='<input type="checkbox"'+(v?' checked':'')+' onchange="App.tkSetAnswer(\''+k+'\',this.checked)">';
         else if(t==='yesno'||t==='choice'){var opts=t==='yesno'?['Yes','No']:(it.options||[]);
             inp=opts.map(function(o,i){return '<button class="tk-opt'+(v===o?' on':'')+'" onclick="App.tkPick(\''+k+'\','+i+')">'+self.esc(o)+'</button>'}).join('')}
+        else if(t==='dropdown'){inp='<select class="tk-in tk-sel" onchange="App.tkSetAnswer(\''+k+'\',this.value)"><option value="">Choose...</option>'
+            +(it.options||[]).map(function(o){return '<option'+(v===o?' selected':'')+'>'+self.esc(o)+'</option>'}).join('')+'</select>'}
+        else if(t==='date')inp='<input type="date" class="tk-in tk-date" value="'+this.esc(v||'')+'" onchange="App.tkSetAnswer(\''+k+'\',this.value)">';
+        else if(t==='longtext')inp='<textarea class="tk-in tk-in-wide tk-long" rows="'+Math.max(3,String(v||'').split('\n').length+1)+'" placeholder="Type here..." oninput="App.tkGrow(this)" onchange="App.tkSetAnswer(\''+k+'\',this.value)">'+this.esc(v||'')+'</textarea>';
+        else if(t==='group'){var gv=v&&typeof v==='object'?v:{};inp='<div class="tk-grp">'+(it.fields||[]).map(function(f,fx){var fv=gv[f.label]||'',on=' onchange="App.tkSetField(\''+k+'\','+fx+',this.value)"',fi;
+                if(f.type==='date')fi='<input type="date" class="tk-in tk-date" value="'+self.esc(fv)+'"'+on+'>';
+                else if(f.type==='number')fi='<input type="number" step="any" inputmode="decimal" class="tk-in" value="'+self.esc(fv)+'"'+on+'>';
+                else if(f.type==='dropdown'||f.type==='yesno'){var fo=f.type==='yesno'?['Yes','No']:(f.options||[]);fi='<select class="tk-in tk-sel"'+on+'><option value="">Choose...</option>'+fo.map(function(o){return '<option'+(fv===o?' selected':'')+'>'+self.esc(o)+'</option>'}).join('')+'</select>'}
+                else if(f.type==='longtext')fi='<textarea class="tk-in tk-in-wide tk-long" rows="'+Math.max(3,String(fv).split('\n').length+1)+'" oninput="App.tkGrow(this)"'+on+'>'+self.esc(fv)+'</textarea>';
+                else fi='<input type="text" class="tk-in tk-in-wide" value="'+self.esc(fv)+'"'+on+'>';
+                return '<label class="tk-grp-f'+(f.type==='longtext'||f.type==='text'?' wide':'')+'"><span>'+self.esc(f.label)+'</span>'+fi+'</label>'}).join('')+'</div>'}
         else if(t==='number')inp='<input type="number" step="any" inputmode="decimal" class="tk-in" value="'+this.esc(v||'')+'" onchange="App.tkSetAnswer(\''+k+'\',this.value)">';
         else inp='<input type="text" class="tk-in tk-in-wide" value="'+this.esc(v||'')+'" onchange="App.tkSetAnswer(\''+k+'\',this.value)">';
-        var prevH=prev?'<div class="tk-prev">last time: '+this.esc(this.tkFmt(it,prev.val))+' &middot; '+this.tkShortDate(prev.ts)+'</div>':'';
+        var prevH=prev?'<div class="tk-prev">last time: '+this.esc(this.tkOne(this.tkFmt(it,prev.val)))+' &middot; '+this.tkShortDate(prev.ts)+'</div>':'';
         var cls='tk-qi'+(fl?' flag':'')+(this.tkHas(v)?' done':'')+(it.lvl?' tk-sub':''),st=it.lvl?' style="margin-left:'+Math.min(it.lvl,4)*22+'px"':'';
         var ifH=it.if?'<div class="tk-if">If '+this.esc(it.if.is)+'</div>':'';
         var cr=(it.critical||[]).filter(function(c){return self.tkCond(it,v,c.when)}).map(function(c){return '<div class="tk-crit">CRITICAL: '+self.esc(c.text)+'</div>'}).join('');
@@ -2928,14 +2965,14 @@ var App={
         crit.forEach(function(c){lines.push('CRITICAL: '+c)});
         if(flags.length)lines.push('FLAGS: '+flags.join('; '));
         var box=document.getElementById('noteInput'),mine=(!this.editingNoteId&&box)?box.value:'';
-        if(mine)lines.push('',mine);else qa.forEach(function(x){lines.push('Q: '+x.q);lines.push('A: '+x.a)});
+        if(mine)lines.push('',mine);else qa.forEach(function(x){lines.push('Q: '+x.q);lines.push('A: '+String(x.a).replace(/\n/g,'\n   '))});
         if(mine)box.value='';
         var data={v:2,call:call,phase:plan.phase,date:today,names:names,assess:plan.picked.map(function(a){return a.id}),answers:ans,flags:fk,criticals:crit,qa:qa};
         this.notes.push({id:String(this.nextNid++),memberId:m.memberId,ts:new Date().toISOString(),note:lines.join('\n'),kind:'tuckin',data:JSON.stringify(data)});
         var msg=this.tuckAdvance(m,call,today);this._tkTab=0;
         this.writeMemberCSV();this.renderNotesList();this.afterTuckChange();this.toast(msg,'success')},
     /* summary paragraph built from the saved answers (no AI, nothing leaves the computer) */
-    tkSummary:function(n){var d=this.tkNoteData(n);if(!d||!d.qa)return '';
+    tkSummary:function(n){var d=this.tkNoteData(n),self=this;if(!d||!d.qa)return '';d=Object.assign({},d,{qa:d.qa.map(function(x){return Object.assign({},x,{a:self.tkOne(x.a)})})});
         function lc(s){s=String(s).replace(/\?$/,'').trim();return s.charAt(0).toLowerCase()+s.slice(1)}
         function list(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
         var p=String(d.date||'').split('-'),dt=p.length===3?(+p[1])+'/'+(+p[2])+'/'+p[0]:'';
@@ -2963,7 +3000,7 @@ var App={
     tkNoteHtml:function(t,noHead){var self=this,ls=String(t||'').split('\n'),out=[];
         for(var i=0;i<ls.length;i++){var l=ls[i],e=self.esc(l);
             if(i===0&&!noHead){out.push('<div class="tkn-h">'+e+'</div>');continue}
-            if(l.indexOf('Q: ')===0&&ls[i+1]!=null&&ls[i+1].indexOf('A: ')===0){var a=ls[i+1];
+            if(l.indexOf('Q: ')===0&&ls[i+1]!=null&&ls[i+1].indexOf('A: ')===0){var a=ls[i+1];while(ls[i+2]!=null&&ls[i+2].indexOf('   ')===0){a+='\n'+ls[i+2].slice(3);i++}
                 out.push('<div class="qa-card saved"><div class="qa-q">'+self.esc(l.slice(3))+'</div><div class="qa-a'+(/^A: \(not answered\)|^A: Not done/.test(a)?' miss':'')+'">'+self.esc(a.slice(3))+'</div></div>');i++;continue}
             if(l.indexOf('Q: ')===0){out.push('<div class="tkn-q">'+self.esc(l.slice(3))+'</div>');continue}
             if(l.indexOf('A: ')===0){out.push('<div class="tkn-a">'+self.esc(l.slice(3))+'</div>');continue}
@@ -2977,6 +3014,15 @@ var App={
     copyNote:function(id){var n=(this.notes||[]).find(function(x){return x.id===id});if(!n)return;var self=this;
         try{navigator.clipboard.writeText(n.note).then(function(){self.toast('Copied','success')},function(){self.toast('Could not copy','danger')})}catch(e){this.toast('Could not copy','danger')}},
     /* --- writing assessments: plain text or JSON --- */
+    tkType:function(t){t=String(t||'check').toLowerCase().replace(/[^a-z\/]/g,'');return {'yes/no':'yesno',yesno:'yesno',checkbox:'check',check:'check',number:'number',numeric:'number',choice:'choice',buttons:'choice',options:'choice',
+        dropdown:'dropdown',select:'dropdown',menu:'dropdown',list:'dropdown',date:'date',text:'text',short:'text',longtext:'longtext',long:'longtext',paragraph:'longtext',textarea:'longtext',multiline:'longtext',notes:'longtext',
+        group:'group',fields:'group',form:'group'}[t]||'check'},
+    /* fields of a group: [{label,type,options}] or 'Admit date (date)' strings */
+    tkFields:function(arr){var self=this;if(typeof arr==='string')arr=arr.split(/,(?![^()]*\))/);return (arr||[]).map(function(f){
+            if(typeof f==='string'){var mm=/^(.*?)\s*\((.*)\)\s*$/.exec(f.trim()),lab=mm?mm[1]:f.trim(),spec=mm?mm[2].trim():'text',op=null;
+                var dm=/^(dropdown|select|choice)\s*:\s*(.+)$/i.exec(spec);if(dm){spec='dropdown';op=dm[2].split('/')}f={label:lab,type:spec,options:op}}
+            var lb=String(f.label||f.name||f.q||'').trim();if(!lb)return null;var ft=self.tkType(f.type||'text');if(ft==='check'||ft==='group')ft='text';if(ft==='choice')ft='dropdown';
+            var o={label:lb,type:ft};if(ft==='dropdown'){var op2=Array.isArray(f.options)?f.options:String(f.options||'').split(/[,\/]/);o.options=op2.map(function(x){return String(x).trim()}).filter(Boolean)}return o}).filter(Boolean)},
     tkNormalize:function(raw){var self=this,errs=[],used={},list=[];
         (raw||[]).forEach(function(a,ai){if(!a||typeof a!=='object'){errs.push('Assessment '+(ai+1)+' is not valid');return}
             var name=String(a.name||a.title||'').trim();if(!name){errs.push('Assessment '+(ai+1)+' needs a name');return}
@@ -2985,9 +3031,10 @@ var App={
                 (p.intro||[]).forEach(function(t){t=String(t||'').trim();if(t)out.intro.push(t)});
                 (p.sections||[]).forEach(function(s,si){var sec={title:String(s.title||s.name||'Questions').trim(),items:[]};
                     (s.items||s.questions||[]).forEach(function(it){if(typeof it==='string')it={q:it};var q=String(it.q||it.question||it.text||'').trim();if(!q){errs.push(name+' '+label+': a question has no text');return}
-                        var t=String(it.type||'check').toLowerCase().replace(/[^a-z\/]/g,'');t={'yes/no':'yesno',yesno:'yesno',checkbox:'check',check:'check',number:'number',numeric:'number',choice:'choice',select:'choice',options:'choice',text:'text'}[t]||'check';
+                        var t=String(it.type||'check').toLowerCase().replace(/[^a-z\/]/g,'');t=self.tkType(t);
                         var o={q:q,type:t};if(it.id)o.id=String(it.id);
-                        if(t==='choice'){var op=Array.isArray(it.options)?it.options:String(it.options||'').split(',');o.options=op.map(function(x){return String(x).trim()}).filter(Boolean);if(!o.options.length)errs.push(name+': "'+q+'" needs options')}
+                        if(t==='group'){o.fields=self.tkFields(it.fields||it.parts);if(!o.fields.length)errs.push(name+': "'+q+'" needs fields')}
+                        if(t==='choice'||t==='dropdown'){var op=Array.isArray(it.options)?it.options:String(it.options||'').split(',');o.options=op.map(function(x){return String(x).trim()}).filter(Boolean);if(!o.options.length)errs.push(name+': "'+q+'" needs options')}
                         if(it.flag!=null&&String(it.flag).trim())o.flag=String(it.flag).trim();if(it.summary&&String(it.summary).trim())o.summary=String(it.summary).trim();
                         var cf=it.if||it.showIf||it.when;if(cf&&typeof cf==='object'){var rf=cf.ref||cf.id||cf.question||cf.q,is=cf.is!=null?cf.is:cf.answer!=null?cf.answer:cf.equals;
                             if(rf&&is!=null&&String(is).trim()){o.if={ref:self.tkSlug(rf),is:String(is).trim()};o.lvl=Math.max(1,parseInt(it.lvl||it.level,10)||1)}else errs.push(name+': "'+q+'" has an if without a question and an answer')}
@@ -3021,6 +3068,9 @@ var App={
             var parts=l.split('|').map(function(x){return x.trim()}),it={q:parts[0],type:'check'};
             parts.slice(1).forEach(function(p){var lp=p.toLowerCase();
                 if(lp==='yesno'||lp==='yes/no')it.type='yesno';else if(lp==='number')it.type='number';else if(lp==='text')it.type='text';else if(lp==='check'||lp==='checkbox')it.type='check';
+                else if(lp==='date')it.type='date';else if(lp==='longtext'||lp==='long text'||lp==='paragraph')it.type='longtext';
+                else if(lp.indexOf('dropdown:')===0){it.type='dropdown';it.options=p.slice(9).split(',').map(function(x){return x.trim()}).filter(Boolean)}
+                else if(lp.indexOf('fields:')===0){it.type='group';it.fields=p.slice(7).trim()}
                 else if(lp.indexOf('choice:')===0){it.type='choice';it.options=p.slice(7).split(',').map(function(x){return x.trim()}).filter(Boolean)}
                 else if(lp.indexOf('flag:')===0)it.flag=p.slice(5).trim();
                 else if(lp.indexOf('id:')===0)it.id=p.slice(3).trim();
@@ -3037,7 +3087,8 @@ var App={
             ['initial','followup'].forEach(function(ph){var p=a[ph]||{};if(!(p.intro||[]).length&&!(p.sections||[]).length)return;
                 out.push('## '+(ph==='initial'?'Initial':'Follow-up'));(p.intro||[]).forEach(function(t){out.push('Intro: '+t)});
                 (p.sections||[]).forEach(function(s){out.push('['+s.title+']');(s.items||[]).forEach(function(it){var pad=new Array((it.lvl||0)+1).join('    '),l=(it.if?'If '+it.if.is+': ':'')+it.q;
-                    if(it.type&&it.type!=='check')l+=' | '+(it.type==='choice'?'choice: '+(it.options||[]).join(', '):it.type);
+                    if(it.type&&it.type!=='check')l+=' | '+(it.type==='choice'?'choice: '+(it.options||[]).join(', '):it.type==='dropdown'?'dropdown: '+(it.options||[]).join(', ')
+                        :it.type==='group'?'fields: '+(it.fields||[]).map(function(f){return f.label+' ('+(f.type==='dropdown'?'dropdown: '+(f.options||[]).join('/'):f.type)+')'}).join(', '):it.type);
                     if(it.flag)l+=' | flag: '+it.flag;if(it.summary)l+=' | summary: '+it.summary;if(it.id)l+=' | id: '+it.id;out.push(pad+l);
                     (it.critical||[]).forEach(function(c){out.push(pad+'    If '+c.when+': CRITICAL: '+c.text)})})})})});
         return out.join('\n')},
@@ -3069,7 +3120,7 @@ var App={
     copyTkPrompt:function(){var t=document.getElementById('tkPromptText'),self=this;t.select();
         try{navigator.clipboard.writeText(t.value).then(function(){self.toast('Prompt copied — paste it into Copilot','success')},function(){document.execCommand('copy');self.toast('Prompt copied','success')})}catch(e){document.execCommand('copy');this.toast('Prompt copied','success')}},
     TK_EXAMPLE:'# CHF\n## Initial\nIntro: Introduce yourself and the tuck-in program\nIntro: Confirm name and date of birth\n[Symptoms]\nWeight today (lb)? | number | flag: up 3 | summary: weight {answer} lb\nShort of breath? | yesno | flag: yes\nSwelling in legs or feet? | choice: None, Mild, Worse | flag: Worse\n[Medications]\nPicked up all new medications? | yesno | flag: no\nReviewed water pill timing\n[Self-care]\nDo you weigh yourself every day? | yesno\n    If No: Do you have a scale? | yesno\n        If No: CRITICAL: Needs scale\n## Follow-up\nIntro: Remind them who you are\n[Symptoms]\nWeight today (lb)? | number | flag: up 3\nShort of breath? | yesno | flag: yes',
-    TK_PROMPT:"Write tuck-in call questions as JSON. Reply with only the JSON, nothing else.\n\nUse exactly this shape:\n[\n  {\n    \"name\": \"<assessment name>\",\n    \"initial\": {\n      \"intro\": [\"<something to say or confirm at the start>\"],\n      \"sections\": [\n        {\n          \"title\": \"<section>\",\n          \"items\": [\n            {\"q\": \"<question>\"},\n            {\"q\": \"<question>\", \"type\": \"yesno\", \"flag\": \"yes\"},\n            {\"q\": \"<question>\", \"type\": \"number\", \"flag\": \"up 3\"},\n            {\"q\": \"<question>\", \"type\": \"choice\", \"options\": [\"<a>\", \"<b>\", \"<c>\"], \"flag\": \"<c>\"},\n            {\"q\": \"<question>\", \"type\": \"text\"},\n            {\"q\": \"Do you weigh yourself daily?\", \"type\": \"yesno\"},\n            {\"q\": \"Do you have a scale?\", \"type\": \"yesno\",\n             \"if\": {\"question\": \"Do you weigh yourself daily?\", \"is\": \"No\"},\n             \"critical\": [{\"when\": \"No\", \"text\": \"Needs scale\"}]}\n          ]\n        }\n      ]\n    },\n    \"followup\": {\"intro\": [], \"sections\": [\"<same as initial, shorter>\"]}\n  }\n]\n\nRules:\n- No \"type\" means a checkbox. Types: yesno, number, choice, text.\n- \"flag\" is optional: \"yes\" or \"no\"; a choice (several joined with \" or \"); for numbers \"up 3\", \"down 5\", \"> 100\", \"< 90\".\n- \"if\" shows a question only when an earlier question was answered that way. \"question\" must be the earlier question's exact text. Follow-up questions can have their own \"if\" too.\n- \"critical\" marks something critical when the question gets that answer.\n- Optional on any question: \"summary\": \"<short phrase with {answer}>\".\n\nTopic: ",
+    TK_PROMPT:"Write tuck-in call questions as JSON. Reply with only the JSON, nothing else.\n\nUse exactly this shape:\n[\n  {\n    \"name\": \"<assessment name>\",\n    \"initial\": {\n      \"intro\": [\"<something to say or confirm at the start>\"],\n      \"sections\": [\n        {\n          \"title\": \"<section>\",\n          \"items\": [\n            {\"q\": \"<question>\"},\n            {\"q\": \"<question>\", \"type\": \"yesno\", \"flag\": \"yes\"},\n            {\"q\": \"<question>\", \"type\": \"number\", \"flag\": \"up 3\"},\n            {\"q\": \"<question>\", \"type\": \"choice\", \"options\": [\"<a>\", \"<b>\", \"<c>\"], \"flag\": \"<c>\"},\n            {\"q\": \"<question>\", \"type\": \"text\"},\n            {\"q\": \"<question needing a longer answer>\", \"type\": \"longtext\"},\n            {\"q\": \"<question>\", \"type\": \"date\"},\n            {\"q\": \"Which call is this?\", \"type\": \"dropdown\", \"options\": [\"Call 1\", \"Call 2\", \"Call 3\"]},\n            {\"q\": \"Hospital stay\", \"type\": \"group\", \"fields\": [{\"label\": \"Admit date\", \"type\": \"date\"}, {\"label\": \"Discharge date\", \"type\": \"date\"}, {\"label\": \"Chief complaint\", \"type\": \"text\"}]},\n            {\"q\": \"Do you weigh yourself daily?\", \"type\": \"yesno\"},\n            {\"q\": \"Do you have a scale?\", \"type\": \"yesno\",\n             \"if\": {\"question\": \"Do you weigh yourself daily?\", \"is\": \"No\"},\n             \"critical\": [{\"when\": \"No\", \"text\": \"Needs scale\"}]}\n          ]\n        }\n      ]\n    },\n    \"followup\": {\"intro\": [], \"sections\": [\"<same as initial, shorter>\"]}\n  }\n]\n\nRules:\n- No \"type\" means a checkbox. Types: yesno, number, choice (buttons), dropdown (a menu), date, text (one line), longtext (several lines), group (several fields answered together on one card; each field has a label and a type: date, text, longtext, number, yesno or dropdown with options).\n- \"flag\" is optional: \"yes\" or \"no\"; a choice (several joined with \" or \"); for numbers \"up 3\", \"down 5\", \"> 100\", \"< 90\".\n- \"if\" shows a question only when an earlier question was answered that way. \"question\" must be the earlier question's exact text. Follow-up questions can have their own \"if\" too.\n- \"critical\" marks something critical when the question gets that answer.\n- Optional on any question: \"summary\": \"<short phrase with {answer}>\".\n\nTopic: ",
     /* ===== TUCK-IN CALLS — work like regular calls, per team, in the same CSV:
        "Tuck In Call" (Initial, Call 1, Call 2, ...), "Tuck In Week Date" (Monday of the week it counts for),
        "Tuck In Due Date" (the day to call; move it to today, tomorrow, anything), "Tuck In Checks" (ticked job-aid items),
