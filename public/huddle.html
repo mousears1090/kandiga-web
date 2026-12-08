@@ -2255,7 +2255,8 @@ var App={
             var rowObj={};
             headers.forEach(function(h,i){if(h)rowObj[h]=self.normalizeFieldValue(h,(r[i]||'').trim())});
             var id=firstVal(rowObj,['ID'])||(r[0]||'').trim();
-            var memberId=firstVal(rowObj,['Member ID','memberId','MemberID'])||(r[1]||'').trim();
+            function colOr(keys,i){var v=firstVal(rowObj,keys);if(v)return v;return keys.some(function(k){return k in rowObj})?'':(r[i]||'').trim()}
+            var memberId=colOr(['Member ID','memberId','MemberID'],1);
             var hasHuddleData=HUDDLE_ID_COLS.concat(HUDDLE_COLS).concat(HUDDLE_PREP_COLS).some(function(h){return rowObj[h]&&String(rowObj[h]).trim()});
             if(!hasHuddleData)(self.huddleHeaders||[]).forEach(function(h){if(rowObj[h]&&String(rowObj[h]).trim())hasHuddleData=true});
             var noteMid=self.noteMemberIdCol>=0?(r[self.noteMemberIdCol]||'').trim():'';
@@ -2274,11 +2275,11 @@ var App={
                 self.notes.push(nObj);
             }else if(memberId||hasHuddleData){
                 var m={id:id||String(self.nextMid++),memberId:memberId,
-                    name:firstVal(rowObj,['Name','Member Name','Patient Name'])||(r[2]||'').trim(),
-                    tier:firstVal(rowObj,['Tier','Metal Tier'])||(r[3]||'').trim(),
+                    name:colOr(['Name','Member Name','Patient Name'],2),
+                    tier:colOr(['Tier','Metal Tier'],3),
                     nextCall:self.normalizeDate(firstVal(rowObj,['Next Call','NextCall'])||((('Next Call' in rowObj)||('NextCall' in rowObj))?'':(r[4]||'').trim())),
-                    callType:firstVal(rowObj,['Call Type','CallType'])||(r[5]||'').trim(),
-                    cm:firstVal(rowObj,['Case Manager','CM','Care Manager'])||(r[6]||'').trim()};
+                    callType:colOr(['Call Type','CallType'],5),
+                    cm:colOr(['Case Manager','CM','Care Manager'],6)};
                 var activeVal=self.activeCol>=0?(r[self.activeCol]||'').trim().toLowerCase():'';
                 m.active=activeVal==='false'?false:true;
                 m.hintTitle=(self.hintTitleCol>=0?(r[self.hintTitleCol]||'').trim():'');
@@ -2305,6 +2306,9 @@ var App={
         this.members.forEach(function(m){
             m.nextCall=App.normalizeDate(m.nextCall);
             if(m.nextCall&&m.nextCall<today){m.nextCall=today;changed=true}
+            // missed tuck-in calls move to today too
+            var e=m.extra;if(e&&App.tuckActive(m)){var d=App.normalizeDate(e['Tuck In Due Date']||''),w=e['Tuck In Week Date']||'';
+                if((d&&d<today)||(!d&&w&&w<App.weekStartISO(today))){e['Tuck In Due Date']=today;e['Tuck In Week Date']=App.weekStartISO(today);changed=true}}
         });
         if(changed)this.writeMemberCSV();
         return changed;
