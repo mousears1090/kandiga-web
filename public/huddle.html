@@ -1430,8 +1430,15 @@
         </div>
         <!-- TUCK-IN IMPORT -->
         <div class="mb import-panel" id="impPanelTuck" style="display:none;flex:1;overflow-y:auto">
-            <p style="color:var(--t2);font-size:13px;margin-bottom:14px">Everyone in this file goes on tuck-in calls. New patients are <b>added to your patient list</b> too. Patients already on tuck-in are <b>left alone</b>.</p>
+            <p style="color:var(--t2);font-size:13px;margin-bottom:14px">Everyone in this file goes on tuck-in calls (TOC or not). New patients are <b>added to your patient list</b> too.</p>
             <div id="tkImpMappings" class="fg" style="margin-bottom:16px"></div>
+            <div class="tk-imp-box">
+                <div class="tk-imp-h">Patients already on tuck-in</div>
+                <div class="tk-seg">
+                    <label class="tk-imp-opt"><input type="radio" name="tkImpDup" value="skip" checked onchange="App.tkImpUpdate()"><span><b>Skip</b> — leave their tuck-in call as it is</span></label>
+                    <label class="tk-imp-opt"><input type="radio" name="tkImpDup" value="overwrite" onchange="App.tkImpUpdate()"><span><b>Overwrite</b> — set them to the call, week and date below</span></label>
+                </div>
+            </div>
             <div class="tk-imp-box">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
                     <div class="tk-imp-h" style="margin:0">Filters</div>
@@ -2865,6 +2872,7 @@ var App={
         document.getElementById('tkImpDate').value=today;
         document.getElementById('tkImpDateCol').innerHTML='<option value="-1">-- None (use the date above) --</option>'
             +cols.map(function(c,i){return '<option value="'+i+'">'+self.esc(c)+'</option>'}).join('');
+        var dup=document.querySelector('input[name=tkImpDup][value=skip]');if(dup)dup.checked=true;
         this.tkImpFilterN=0;document.getElementById('tkImpFilters').innerHTML='<div class="tk-imp-none">No filters — every row is considered</div>';
         this.tkImpUpdate();
         document.getElementById('importModal').classList.add('open');this.lockScroll()},
@@ -2914,7 +2922,7 @@ var App={
             rows=rows.filter(function(r){return ok[(r[ci]||'').trim()]})});
         return rows},
     tkImpIdx:function(k){var el=document.getElementById('tkImp_'+k);return el?parseInt(el.value,10):-1},
-    tkImpPlan:function(){var self=this,mode='notTuck';
+    tkImpPlan:function(){var self=this,mode=((document.querySelector('input[name=tkImpDup]:checked')||{}).value==='overwrite')?'all':'notTuck';
         var mi=this.tkImpIdx('memberId'),di=parseInt(document.getElementById('tkImpDateCol').value,10);
         var all=this.tkImpRows,rows=this.tkImpFiltered(),seen={};
         var plan={add:[],start:[],reset:[],skipOn:0,skipExisting:0,skipBlank:0,dup:0,filtered:all.length-rows.length,mode:mode};
@@ -2934,7 +2942,7 @@ var App={
         var parts=[];
         if(p.add.length)parts.push('<b>'+p.add.length+'</b> new patient'+(p.add.length===1?'':'s')+' added');
         if(p.start.length)parts.push('<b>'+p.start.length+'</b> existing put on tuck-in');
-        if(p.reset.length)parts.push('<b>'+p.reset.length+'</b> already on tuck-in reset');
+        if(p.reset.length)parts.push('<b>'+p.reset.length+'</b> already on tuck-in overwritten');
         var skips=[];
         if(p.skipOn)skips.push(p.skipOn+' already on tuck-in');
         if(p.skipExisting)skips.push(p.skipExisting+' already in your list');
@@ -2956,7 +2964,6 @@ var App={
     runTuckImport:function(){var self=this;
         if(this.tkImpIdx('memberId')===-1&&!this.tkImpHasName()){this.toast('Map Member ID or Member Name','danger');return}
         var p=this.tkImpPlan();if(!p.add.length&&!p.start.length&&!p.reset.length){this.toast('Nothing to import with these choices','danger');return}
-        if(p.reset.length&&!confirm(p.reset.length+' patient(s) already on tuck-in will be reset to the call, week and date you picked, and their job-aid ticks cleared. Continue?'))return;
         var call=document.getElementById('tkImpCall').value||this.TUCK_CALLS[0],week=document.getElementById('tkImpWeek').value,date=document.getElementById('tkImpDate').value;
         if(date&&!week)week=this.weekStartISO(date);
         var ci=this.tkImpIdx('cm'),ti=this.tkImpIdx('tier');
@@ -2969,7 +2976,7 @@ var App={
             if(it.name&&!m.name)m.name=it.name;self.tkImpApply(m,it,call,week,date)});
         this.writeMemberCSV();this.render();if(this.currentView==='today')this.renderToday();
         this.hideImportModal();
-        var msg=[];if(p.add.length)msg.push(p.add.length+' added');if(p.start.length)msg.push(p.start.length+' put on tuck-in');if(p.reset.length)msg.push(p.reset.length+' reset');
+        var msg=[];if(p.add.length)msg.push(p.add.length+' added');if(p.start.length)msg.push(p.start.length+' put on tuck-in');if(p.reset.length)msg.push(p.reset.length+' overwritten');
         var sk=p.skipOn+p.skipExisting;if(sk)msg.push(sk+' skipped');
         this.toast('Tuck-in import: '+msg.join(', '),'success')},
     /* ===== TODAY VIEW ===== */
