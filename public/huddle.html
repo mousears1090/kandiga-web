@@ -1350,7 +1350,7 @@
     <div class="modal">
         <div class="mh"><h2>&#9432; Make an assessment with Copilot</h2><button class="mx" onclick="App.hideTkPrompt()">&times;</button></div>
         <div class="mb" style="display:flex;flex-direction:column;gap:10px">
-            <p style="font-size:13px;color:var(--t2);margin:0">Copy this into Copilot, type what it's about after Topic: at the end, then paste Copilot's answer into the editor (Plain text) and Save.</p>
+            <p style="font-size:13px;color:var(--t2);margin:0">Copy this into Copilot, type what it's about after Topic: at the end, then paste Copilot's answer into the editor and Save.</p>
             <textarea id="tkPromptText" readonly class="tk-prompt-ta"></textarea>
         </div>
         <div class="mf"><button class="btn" onclick="App.hideTkPrompt()">Close</button><button class="btn btn-tk" onclick="App.copyTkPrompt()">Copy prompt</button></div>
@@ -2996,6 +2996,7 @@ var App={
                             if(!tx)return;if(!wh){errs.push(name+': critical "'+tx+'" needs the answer that triggers it');return}(o.critical=o.critical||[]).push({when:wh,text:tx})});
                         sec.items.push(o)});
                     if(sec.items.length)out.sections.push(sec)});
+                var lv={};out.sections.forEach(function(sc){sc.items.forEach(function(o){if(o.if)o.lvl=Math.max(o.lvl||1,(lv[o.if.ref]||0)+1);lv[self.tkSlug(o.id||o.q)]=o.lvl||0})});
                 return out}
             var init=phase(a.initial||a.Initial,'Initial'),fu=phase(a.followup||a.followUp||a['follow-up']||a.follow_up||a.FollowUp,'Follow-up');
             if(!init.intro.length&&!init.sections.length&&!fu.intro.length&&!fu.sections.length)errs.push(name+' has no questions');
@@ -3030,7 +3031,7 @@ var App={
             while(stack.length&&stack[stack.length-1].ind>=ind&&!par)stack.pop();
             stack.push({ind:ind,it:it});sec.items.push(it)});
         var r=this.tkNormalize(raw);r.errors=errs.concat(r.errors);return r},
-    tkParseJson:function(txt){var j;try{j=JSON.parse(txt)}catch(e){return {list:[],errors:['JSON is not valid: '+e.message]}}
+    tkParseJson:function(txt){var j;txt=String(txt).trim().replace(/^```[a-z]*\s*/i,'').replace(/\s*```$/,'');try{j=JSON.parse(txt)}catch(e){return {list:[],errors:['JSON is not valid: '+e.message]}}
         var raw=Array.isArray(j)?j:(j&&Array.isArray(j.assessments))?j.assessments:[j];return this.tkNormalize(raw)},
     tkToText:function(list){var out=[];(list||[]).forEach(function(a,ai){if(ai)out.push('');out.push('# '+a.name);
             ['initial','followup'].forEach(function(ph){var p=a[ph]||{};if(!(p.intro||[]).length&&!(p.sections||[]).length)return;
@@ -3046,7 +3047,9 @@ var App={
         document.getElementById('tkEditModal').classList.add('open');setTimeout(function(){ta.focus()},50)},
     hideTkEditor:function(){document.getElementById('tkEditModal').classList.remove('open')},
     tkEdTabs:function(){var f=this._tkEdFmt;document.getElementById('tkEdTabText').classList.toggle('on',f==='text');document.getElementById('tkEdTabJson').classList.toggle('on',f==='json')},
-    tkEdParse:function(){var t=document.getElementById('tkEdTa').value;if(!t.trim())return {list:[],errors:[]};return this._tkEdFmt==='json'?this.tkParseJson(t):this.tkParseText(t)},
+    tkEdParse:function(){var t=document.getElementById('tkEdTa').value;if(!t.trim())return {list:[],errors:[]};
+        var f=/^\s*(```|\{|\[\s*(\{|\]))/.test(t)?'json':'text';if(f!==this._tkEdFmt){this._tkEdFmt=f;this.tkEdTabs()}
+        return f==='json'?this.tkParseJson(t):this.tkParseText(t)},
     tkEdSwitch:function(f){if(f===this._tkEdFmt)return;var r=this.tkEdParse(),msg=document.getElementById('tkEdMsg');
         if(r.errors.length){msg.textContent='Fix this first: '+r.errors.join(' · ');msg.className='tk-ed-msg bad';return}
         this._tkEdFmt=f;document.getElementById('tkEdTa').value=f==='json'?this.tkToJson(r.list):this.tkToText(r.list);msg.textContent='';this.tkEdTabs()},
@@ -3066,7 +3069,7 @@ var App={
     copyTkPrompt:function(){var t=document.getElementById('tkPromptText'),self=this;t.select();
         try{navigator.clipboard.writeText(t.value).then(function(){self.toast('Prompt copied — paste it into Copilot','success')},function(){document.execCommand('copy');self.toast('Prompt copied','success')})}catch(e){document.execCommand('copy');this.toast('Prompt copied','success')}},
     TK_EXAMPLE:'# CHF\n## Initial\nIntro: Introduce yourself and the tuck-in program\nIntro: Confirm name and date of birth\n[Symptoms]\nWeight today (lb)? | number | flag: up 3 | summary: weight {answer} lb\nShort of breath? | yesno | flag: yes\nSwelling in legs or feet? | choice: None, Mild, Worse | flag: Worse\n[Medications]\nPicked up all new medications? | yesno | flag: no\nReviewed water pill timing\n[Self-care]\nDo you weigh yourself every day? | yesno\n    If No: Do you have a scale? | yesno\n        If No: CRITICAL: Needs scale\n## Follow-up\nIntro: Remind them who you are\n[Symptoms]\nWeight today (lb)? | number | flag: up 3\nShort of breath? | yesno | flag: yes',
-    TK_PROMPT:"Write questions in exactly this plain-text format. Reply with only the questions, no markdown, no explanation.\n\n# <name>\n## Initial\nIntro: <something to say or confirm at the start>\n[<section>]\n<question>\n<question> | yesno | flag: yes\n<question> | number | flag: up 3\n<question> | choice: <a>, <b>, <c> | flag: <c>\n<question> | text\n<question> | yesno\n    If No: <question asked only when the answer above is No> | yesno\n        If No: CRITICAL: <short critical note>\n## Follow-up\n(same layout, shorter)\n\nFormat rules:\n- One question per line. No type = checkbox.\n- Types: yesno, number, choice: a, b, c, text.\n- flag (optional): yes / no; one or more choices joined with \" or \"; for numbers: up 3, down 5, > 100, < 90.\n- If <answer>: goes on the line under a question, indented 4 spaces (4 more per level). If <answer>: CRITICAL: <text> marks something critical.\n- Optional at the end: | summary: <phrase with {answer}>\n- Only use | as the separator.\n\nTopic: ",
+    TK_PROMPT:"Write tuck-in call questions as JSON. Reply with only the JSON, nothing else.\n\nUse exactly this shape:\n[\n  {\n    \"name\": \"<assessment name>\",\n    \"initial\": {\n      \"intro\": [\"<something to say or confirm at the start>\"],\n      \"sections\": [\n        {\n          \"title\": \"<section>\",\n          \"items\": [\n            {\"q\": \"<question>\"},\n            {\"q\": \"<question>\", \"type\": \"yesno\", \"flag\": \"yes\"},\n            {\"q\": \"<question>\", \"type\": \"number\", \"flag\": \"up 3\"},\n            {\"q\": \"<question>\", \"type\": \"choice\", \"options\": [\"<a>\", \"<b>\", \"<c>\"], \"flag\": \"<c>\"},\n            {\"q\": \"<question>\", \"type\": \"text\"},\n            {\"q\": \"Do you weigh yourself daily?\", \"type\": \"yesno\"},\n            {\"q\": \"Do you have a scale?\", \"type\": \"yesno\",\n             \"if\": {\"question\": \"Do you weigh yourself daily?\", \"is\": \"No\"},\n             \"critical\": [{\"when\": \"No\", \"text\": \"Needs scale\"}]}\n          ]\n        }\n      ]\n    },\n    \"followup\": {\"intro\": [], \"sections\": [\"<same as initial, shorter>\"]}\n  }\n]\n\nRules:\n- No \"type\" means a checkbox. Types: yesno, number, choice, text.\n- \"flag\" is optional: \"yes\" or \"no\"; a choice (several joined with \" or \"); for numbers \"up 3\", \"down 5\", \"> 100\", \"< 90\".\n- \"if\" shows a question only when an earlier question was answered that way. \"question\" must be the earlier question's exact text. Follow-up questions can have their own \"if\" too.\n- \"critical\" marks something critical when the question gets that answer.\n- Optional on any question: \"summary\": \"<short phrase with {answer}>\".\n\nTopic: ",
     /* ===== TUCK-IN CALLS — work like regular calls, per team, in the same CSV:
        "Tuck In Call" (Initial, Call 1, Call 2, ...), "Tuck In Week Date" (Monday of the week it counts for),
        "Tuck In Due Date" (the day to call; move it to today, tomorrow, anything), "Tuck In Checks" (ticked job-aid items),
