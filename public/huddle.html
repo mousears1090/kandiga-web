@@ -766,6 +766,7 @@
         .tk-assess-chip.on{background:var(--tk);color:#fff;border-color:var(--tk)}
         .tk-link{font:inherit;font-size:12px;font-weight:700;color:var(--t3);background:none;border:0;cursor:pointer;text-decoration:underline;margin-left:auto}
         .tk-phase{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--t2)}
+        .tk-sech{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--tk);margin:14px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--bd)}.tk-sech:first-child{margin-top:4px}.tk-sech span{color:var(--t3);font-weight:700}
         .tk-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--bd);padding-bottom:8px}
         .tk-tab{font:inherit;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:9px;border:1px solid var(--bd);background:var(--bg-1);color:var(--t2);cursor:pointer}
         .tk-tab span{font-size:11px;color:var(--t3);font-weight:800}
@@ -2800,15 +2801,12 @@ var App={
         var pr=this.tuckProgress(m);
         html+='<div class="tk-phase"><b>'+(plan.phase==='initial'?'Initial call':'Follow-up call')+'</b> · '+this.esc(plan.picked.map(function(a){return a.name}).join(' + '))
             +'<span class="tk-prog" style="margin-left:auto"><span class="tk-bar"><i style="width:'+(pr.total?Math.round(pr.done/pr.total*100):0)+'%"></i></span>'+pr.done+'/'+pr.total+'</span></div>';
-        html+='<div class="tk-tabs">'+tabs.map(function(t,i){var d=t.items.filter(function(it){return self.tkHas(ans[it.key])}).length,full=d===t.items.length;
-            var fl=t.items.some(function(it){return self.tkFlag(it,ans[it.key],self.tkPrev(m,it.key))});
-            return '<button class="tk-tab'+(i===self._tkTab?' on':'')+(full?' full':'')+(fl?' flag':'')+'" onclick="App.tkSetTab('+i+')">'+self.esc(t.title)+' <span>'+d+'/'+t.items.length+'</span></button>'}).join('')+'</div>';
-        var cur=tabs[this._tkTab]||{items:[]};
-        html+='<div class="tk-qs">'+cur.items.map(function(it){return self.tkItemHtml(m,it,ans[it.key])}).join('')+'</div>';
-        html+='<div class="tk-actions">'+(this._tkTab<tabs.length-1?'<button class="btn btn-sm" onclick="App.tkSetTab('+(this._tkTab+1)+')">Next: '+this.esc(tabs[this._tkTab+1].title)+' &rarr;</button>':'')
+        html+='<div class="tk-qs">'+tabs.map(function(t){var d=t.items.filter(function(it){return self.tkHas(ans[it.key])}).length;
+            return '<div class="tk-sech">'+self.esc(t.title)+' <span>'+d+'/'+t.items.length+'</span></div>'+t.items.map(function(it){return self.tkItemHtml(m,it,ans[it.key])}).join('')}).join('')+'</div>';
+        html+='<div class="tk-actions">'
             +(on?'<button class="btn btn-sm btn-tk" onclick="App.completeTuckIn()">Complete '+this.esc(this.tuckCall(m)||'tuck-in')+'</button>':'')
             +(Object.keys(ans).length?'<button class="btn btn-sm" onclick="App.tkClearAnswers()">Clear answers</button>':'')+'</div>';
-        el.innerHTML=html+'</div>'},
+        var sc=[el,el.parentNode].map(function(x){return x?x.scrollTop:0});el.innerHTML=html+'</div>';el.scrollTop=sc[0];if(el.parentNode)el.parentNode.scrollTop=sc[1]},
     tkItemHtml:function(m,it,v){var self=this,k=it.key,t=it.type||'check',prev=this.tkPrev(m,k),fl=this.tkFlag(it,v,prev),inp='';
         if(t==='check')inp='<input type="checkbox"'+(v?' checked':'')+' onchange="App.tkSetAnswer(\''+k+'\',this.checked)">';
         else if(t==='yesno'||t==='choice'){var opts=t==='yesno'?['Yes','No']:(it.options||[]);
