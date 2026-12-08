@@ -801,6 +801,13 @@
         .tkn-sec{font-weight:800;color:var(--t1);margin-top:8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
         .tkn-flag{color:var(--red);font-weight:700;margin-top:4px}
         .tkn-yes{color:var(--t1)}.tkn-no{color:var(--t3)}.tkn-line{color:var(--t1)}
+        .note-card.note-tuckin{max-height:none}
+        .note-card.note-tuckin .note-text-wrap{overflow:visible}
+        .tkn-q{font-weight:700;color:var(--t1);margin-top:6px}
+        .tkn-a{color:var(--t2);padding-left:12px}.tkn-a.miss{color:var(--t3);font-style:italic}
+        .tkn-foot{display:flex;gap:6px;padding:8px 14px;border-top:1px solid var(--bd);background:var(--bg-2)}
+        .tkn-sum{padding:12px 14px;border-top:1px solid var(--tk-bd);background:var(--tk-bg);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+        .tkn-sum-t{font-size:14.5px;line-height:1.65;color:var(--t1)}
         .ct-other{--ctc:#64748b}.note-ct-tag.ct-other{color:#475569;background:#f8fafc;border-color:#cbd5e1}
         .tk-mini-row{display:flex;align-items:center;gap:8px;min-height:36px}
         .tk-toggle{display:flex!important;align-items:center;gap:7px;font-size:12px!important;color:var(--t2)!important;text-transform:none!important;letter-spacing:0!important;font-weight:600!important;cursor:pointer}
@@ -1312,7 +1319,7 @@
             <div class="tk-ed-bar">
                 <div class="tk-seg-tabs"><button id="tkEdTabText" onclick="App.tkEdSwitch('text')">Plain text</button><button id="tkEdTabJson" onclick="App.tkEdSwitch('json')">JSON</button></div>
                 <label class="btn btn-sm">Load file<input type="file" accept=".json,.txt" style="display:none" onchange="App.tkEdLoad(this)"></label>
-                <span class="tk-ed-hint"># Name &middot; ## Initial / ## Follow-up &middot; Intro: &middot; [Section] &middot; question | type | flag:</span>
+                <span class="tk-ed-hint"># Name &middot; ## Initial / ## Follow-up &middot; Intro: &middot; [Section] &middot; question | type | flag: | summary:</span>
             </div>
             <textarea id="tkEdTa" spellcheck="false" oninput="App.tkEdCheck()"></textarea>
             <div id="tkEdMsg" class="tk-ed-msg"></div>
@@ -2822,23 +2829,53 @@ var App={
         var self=this,plan=this.tkPlan(m),ans=this.tkAnswers(m),call=this.tuckCall(m)||'Tuck-in',all=this.tkAllItems(plan);
         var missing=all.filter(function(it){return !self.tkHas(ans[it.key])}).length;
         if(missing&&!confirm(missing+' of '+all.length+' not answered yet. Complete '+call+' anyway?'))return;
-        var flags=[],body=[],fk=[];
-        if(plan.intro.length){body.push('— Introduction —');plan.intro.forEach(function(it){body.push((ans[it.key]?'✓ ':'✗ ')+it.q)})}
-        plan.sections.forEach(function(s){body.push('— '+s.title+' —');s.items.forEach(function(it){var v=ans[it.key],prev=self.tkPrev(m,it.key);
-            if(it.type==='check')body.push((v?'✓ ':'✗ ')+it.q);else body.push(it.q+' '+(self.tkHas(v)?self.tkFmt(it,v):'(not answered)'));
-            if(self.tkFlag(it,v,prev)){fk.push(it.key);flags.push(it.q+' '+self.tkFmt(it,v)+(prev&&/^(up|down)/i.test(String(it.flag||''))?' (last '+self.tkFmt(it,prev.val)+')':''))}})});
-        var head=call+' completed — '+plan.picked.map(function(a){return a.name}).join(' + ')+' ('+(plan.phase==='initial'?'Initial':'Follow-up')+')';
-        var lines=[head];if(flags.length)lines.push('⚠ FLAGS: '+flags.join('; '));lines=lines.concat(body);
-        var today=this.pacificNowInput().slice(0,10);
-        var data={v:1,call:call,phase:plan.phase,assess:plan.picked.map(function(a){return a.id}),answers:ans,flags:fk};
+        var today=this.pacificNowInput().slice(0,10),names=plan.picked.map(function(a){return a.name}),qa=[],flags=[],fk=[];
+        function add(it,sec,intro){var v=ans[it.key],prev=self.tkPrev(m,it.key),chk=(it.type||'check')==='check';
+            var a=chk?(v?'Done':'Not done'):(self.tkHas(v)?self.tkFmt(it,v):'(not answered)'),f=self.tkFlag(it,v,prev);
+            qa.push({s:sec,q:it.q,a:a,t:it.type||'check',i:intro?1:0,n:(chk?!!v:self.tkHas(v))?1:0,f:f?1:0,sum:it.summary||''});
+            if(f){fk.push(it.key);flags.push(String(it.q).replace(/\?$/,'')+': '+a+(prev&&/^(up|down)/i.test(String(it.flag||''))?' (last '+self.tkFmt(it,prev.val)+')':''))}}
+        plan.intro.forEach(function(it){add(it,'Introduction',true)});
+        plan.sections.forEach(function(s){s.items.forEach(function(it){add(it,s.title,false)})});
+        var p=today.split('-'),dt=(+p[1])+'/'+(+p[2])+'/'+p[0];
+        var lines=[call+' — '+names.join(' + ')+' ('+(plan.phase==='initial'?'Initial':'Follow-up')+') — '+dt];
+        if(flags.length)lines.push('FLAGS: '+flags.join('; '));
+        qa.forEach(function(x){lines.push('Q: '+x.q);lines.push('A: '+x.a)});
+        var data={v:2,call:call,phase:plan.phase,date:today,names:names,assess:plan.picked.map(function(a){return a.id}),answers:ans,flags:fk,qa:qa};
         this.notes.push({id:String(this.nextNid++),memberId:m.memberId,ts:new Date().toISOString(),note:lines.join('\n'),kind:'tuckin',data:JSON.stringify(data)});
         var msg=this.tuckAdvance(m,call,today);this._tkTab=0;
         this.writeMemberCSV();this.renderNotesList();this.afterTuckChange();this.toast(msg,'success')},
+    /* summary paragraph built from the saved answers (no AI, nothing leaves the computer) */
+    tkSummary:function(n){var d=this.tkNoteData(n);if(!d||!d.qa)return '';
+        function lc(s){s=String(s).replace(/\?$/,'').trim();return s.charAt(0).toLowerCase()+s.slice(1)}
+        function list(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+        var p=String(d.date||'').split('-'),dt=p.length===3?(+p[1])+'/'+(+p[2])+'/'+p[0]:'';
+        var out=[d.call+' ('+(d.phase==='initial'?'initial':'follow-up')+' call) for '+list(d.names||[])+(dt?' completed on '+dt:' completed')+'.'];
+        var introDone=d.qa.filter(function(x){return x.i&&x.n}).map(function(x){return lc(x.q)});
+        if(introDone.length)out.push('Introduction covered: '+list(introDone)+'.');
+        var done=d.qa.filter(function(x){return !x.i&&x.t==='check'&&x.n}).map(function(x){return lc(x.q)});
+        if(done.length)out.push('Completed: '+list(done)+'.');
+        var resp=d.qa.filter(function(x){return !x.i&&x.t!=='check'&&x.n}).map(function(x){return x.sum?lc(x.sum.replace(/\{answer\}/gi,x.a)):lc(x.q)+': '+String(x.a).toLowerCase()});
+        if(resp.length)out.push('Patient reports '+resp.join('; ')+'.');
+        var fl=d.qa.filter(function(x){return x.f}).map(function(x){return lc(x.q)+' ('+String(x.a).toLowerCase()+')'});
+        if(fl.length)out.push('Flagged for follow-up: '+list(fl)+'.');
+        var miss=d.qa.filter(function(x){return !x.n}).map(function(x){return lc(x.q)});
+        if(miss.length)out.push('Not addressed: '+list(miss)+'.');
+        return out.join(' ')},
+    _tkSumOpen:{},
+    tkNoteFoot:function(n){var d=this.tkNoteData(n);if(!d||!d.qa)return '';var id=n.id,o=this._tkSumOpen[id];
+        return '<div class="tkn-foot"><button class="btn btn-sm" onclick="App.copyNote(\''+id+'\')">Copy Q&amp;A</button>'
+            +'<button class="btn btn-sm'+(o?' btn-tk':'')+'" onclick="App.tkToggleSummary(\''+id+'\')">Summary paragraph</button></div>'
+            +(o?'<div class="tkn-sum"><div class="tkn-sum-t">'+this.esc(this.tkSummary(n))+'</div><button class="btn btn-sm btn-tk" onclick="App.tkCopySummary(\''+id+'\')">Copy summary</button></div>':'')},
+    tkToggleSummary:function(id){this._tkSumOpen[id]=!this._tkSumOpen[id];this.renderNotesList()},
+    tkCopySummary:function(id){var n=(this.notes||[]).find(function(x){return x.id===id});if(!n)return;var t=this.tkSummary(n),self=this;
+        try{navigator.clipboard.writeText(t).then(function(){self.toast('Summary copied','success')},function(){self.toast('Could not copy','danger')})}catch(e){this.toast('Could not copy','danger')}},
     tkNoteHtml:function(t){var self=this,ls=String(t||'').split('\n');
         return ls.map(function(l,i){var e=self.esc(l);
             if(i===0)return '<div class="tkn-h">'+e+'</div>';
+            if(l.indexOf('Q: ')===0)return '<div class="tkn-q">'+self.esc(l.slice(3))+'</div>';
+            if(l.indexOf('A: ')===0)return '<div class="tkn-a'+(/^A: \(not answered\)|^A: Not done/.test(l)?' miss':'')+'">'+self.esc(l.slice(3))+'</div>';
+            if(l.indexOf('FLAGS:')===0||l.indexOf('⚠')===0)return '<div class="tkn-flag">'+e+'</div>';
             if(/^— .* —$/.test(l))return '<div class="tkn-sec">'+self.esc(l.replace(/^— | —$/g,''))+'</div>';
-            if(l.indexOf('⚠')===0)return '<div class="tkn-flag">'+e+'</div>';
             if(l.indexOf('✓ ')===0)return '<div class="tkn-yes">'+e+'</div>';
             if(l.indexOf('✗ ')===0)return '<div class="tkn-no">'+e+'</div>';
             return '<div class="tkn-line">'+e+'</div>'}).join('')},
@@ -2856,7 +2893,7 @@ var App={
                         var t=String(it.type||'check').toLowerCase().replace(/[^a-z\/]/g,'');t={'yes/no':'yesno',yesno:'yesno',checkbox:'check',check:'check',number:'number',numeric:'number',choice:'choice',select:'choice',options:'choice',text:'text'}[t]||'check';
                         var o={q:q,type:t};if(it.id)o.id=String(it.id);
                         if(t==='choice'){var op=Array.isArray(it.options)?it.options:String(it.options||'').split(',');o.options=op.map(function(x){return String(x).trim()}).filter(Boolean);if(!o.options.length)errs.push(name+': "'+q+'" needs options')}
-                        if(it.flag!=null&&String(it.flag).trim())o.flag=String(it.flag).trim();sec.items.push(o)});
+                        if(it.flag!=null&&String(it.flag).trim())o.flag=String(it.flag).trim();if(it.summary&&String(it.summary).trim())o.summary=String(it.summary).trim();sec.items.push(o)});
                     if(sec.items.length)out.sections.push(sec)});
                 return out}
             var init=phase(a.initial||a.Initial,'Initial'),fu=phase(a.followup||a.followUp||a['follow-up']||a.follow_up||a.FollowUp,'Follow-up');
@@ -2877,6 +2914,7 @@ var App={
                 else if(lp.indexOf('choice:')===0){it.type='choice';it.options=p.slice(7).split(',').map(function(x){return x.trim()}).filter(Boolean)}
                 else if(lp.indexOf('flag:')===0)it.flag=p.slice(5).trim();
                 else if(lp.indexOf('id:')===0)it.id=p.slice(3).trim();
+                else if(lp.indexOf('summary:')===0)it.summary=p.slice(8).trim();
                 else errs.push('Line '+(i+1)+': not sure what "'+p+'" means')});
             if(!sec){sec={title:'Questions',items:[]};a[ph].sections.push(sec)}
             sec.items.push(it)});
@@ -2888,7 +2926,7 @@ var App={
                 out.push('## '+(ph==='initial'?'Initial':'Follow-up'));(p.intro||[]).forEach(function(t){out.push('Intro: '+t)});
                 (p.sections||[]).forEach(function(s){out.push('['+s.title+']');(s.items||[]).forEach(function(it){var l=it.q;
                     if(it.type&&it.type!=='check')l+=' | '+(it.type==='choice'?'choice: '+(it.options||[]).join(', '):it.type);
-                    if(it.flag)l+=' | flag: '+it.flag;if(it.id)l+=' | id: '+it.id;out.push(l)})})})});
+                    if(it.flag)l+=' | flag: '+it.flag;if(it.summary)l+=' | summary: '+it.summary;if(it.id)l+=' | id: '+it.id;out.push(l)})})})});
         return out.join('\n')},
     tkToJson:function(list){return JSON.stringify(list||[],null,2)},
     openTkEditor:function(){this._tkEdFmt='text';var ta=document.getElementById('tkEdTa');ta.value=this.tkToText(this.tkAssessments());
@@ -2915,8 +2953,8 @@ var App={
     hideTkPrompt:function(){document.getElementById('tkPromptModal').classList.remove('open')},
     copyTkPrompt:function(){var t=document.getElementById('tkPromptText'),self=this;t.select();
         try{navigator.clipboard.writeText(t.value).then(function(){self.toast('Prompt copied — paste it into Copilot','success')},function(){document.execCommand('copy');self.toast('Prompt copied','success')})}catch(e){document.execCommand('copy');this.toast('Prompt copied','success')}},
-    TK_EXAMPLE:'# CHF\n## Initial\nIntro: Introduce yourself and the tuck-in program\nIntro: Confirm name and date of birth\n[Symptoms]\nWeight today (lb)? | number | flag: up 3\nShort of breath? | yesno | flag: yes\nSwelling in legs or feet? | choice: None, Mild, Worse | flag: Worse\n[Medications]\nPicked up all new medications? | yesno | flag: no\nReviewed water pill timing\n## Follow-up\nIntro: Remind them who you are\n[Symptoms]\nWeight today (lb)? | number | flag: up 3\nShort of breath? | yesno | flag: yes',
-    TK_PROMPT:'Write a tuck-in phone call assessment for my Member Manager app.\nReply with ONLY the assessment in this exact plain-text format (no markdown, no bullets, no explanation):\n\n# <assessment name, for example CHF>\n## Initial\nIntro: <something I must say or confirm at the start of the first call>\nIntro: <another one>\n[<section title, for example Symptoms>]\n<question>\n<question> | yesno | flag: yes\n<question> | number | flag: up 3\n<question> | choice: <option 1>, <option 2>, <option 3> | flag: <option that is a warning sign>\n<question> | text\n## Follow-up\n(same layout, for the 2nd, 3rd and follow-up calls: shorter, checks progress since last call)\n\nRules:\n- One question per line, short, in plain words I can read to a patient.\n- Answer types go after a | : yesno, number, choice: a, b, c, or text. A question with no type is a checkbox (something I must make sure I asked or did).\n- flag is optional and marks an answer that needs attention: yes or no for yesno; one or more options for choice (separate with " or "); for number: up 3 (rose 3 or more since last call), down 5, > 100, < 90.\n- Section titles go in [square brackets]. Group questions into a few clear sections.\n- The Initial call introduces the tuck-in program and covers everything once; the Follow-up call checks for changes.\n- Do not use the | character anywhere except as the separator.\n\nMake the assessment for: <describe the patients, for example adults recently discharged with congestive heart failure>',
+    TK_EXAMPLE:'# CHF\n## Initial\nIntro: Introduce yourself and the tuck-in program\nIntro: Confirm name and date of birth\n[Symptoms]\nWeight today (lb)? | number | flag: up 3 | summary: weight {answer} lb\nShort of breath? | yesno | flag: yes\nSwelling in legs or feet? | choice: None, Mild, Worse | flag: Worse\n[Medications]\nPicked up all new medications? | yesno | flag: no\nReviewed water pill timing\n## Follow-up\nIntro: Remind them who you are\n[Symptoms]\nWeight today (lb)? | number | flag: up 3\nShort of breath? | yesno | flag: yes',
+    TK_PROMPT:'Write a tuck-in phone call assessment for my Member Manager app.\nReply with ONLY the assessment in this exact plain-text format (no markdown, no bullets, no explanation):\n\n# <assessment name, for example CHF>\n## Initial\nIntro: <something I must say or confirm at the start of the first call>\nIntro: <another one>\n[<section title, for example Symptoms>]\n<question>\n<question> | yesno | flag: yes\n<question> | number | flag: up 3\n<question> | choice: <option 1>, <option 2>, <option 3> | flag: <option that is a warning sign>\n<question> | text\n## Follow-up\n(same layout, for the 2nd, 3rd and follow-up calls: shorter, checks progress since last call)\n\nRules:\n- One question per line, short, in plain words I can read to a patient.\n- Answer types go after a | : yesno, number, choice: a, b, c, or text. A question with no type is a checkbox (something I must make sure I asked or did).\n- flag is optional and marks an answer that needs attention: yes or no for yesno; one or more options for choice (separate with " or "); for number: up 3 (rose 3 or more since last call), down 5, > 100, < 90.\n- Section titles go in [square brackets]. Group questions into a few clear sections.\n- The Initial call introduces the tuck-in program and covers everything once; the Follow-up call checks for changes.\n- Optional, at the end of a question: | summary: <short phrase for my summary paragraph, with {answer} where the answer goes>, for example: Weight today (lb)? | number | flag: up 3 | summary: weight {answer} lb\n- Do not use the | character anywhere except as the separator.\n\nMake the assessment for: <describe the patients, for example adults recently discharged with congestive heart failure>',
     /* ===== TUCK-IN CALLS — work like regular calls, per team, in the same CSV:
        "Tuck In Call" (Initial, Call 1, Call 2, ...), "Tuck In Week Date" (Monday of the week it counts for),
        "Tuck In Due Date" (the day to call; move it to today, tomorrow, anything), "Tuck In Checks" (ticked job-aid items),
@@ -4236,7 +4274,7 @@ var App={
         var list=this.getNotesFor(this.notesForId),self=this;
         var el=document.getElementById('notesList');
         if(!list.length){el.innerHTML='<div class="notes-empty">No notes yet.<br>Write one on the left.</div>';return}
-        el.innerHTML=list.map(function(n){var isCall=n.kind==='call',isTk=n.kind==='tuckin',ctf=(!isTk&&n.ctype)?self.noteTypeFamily(n.ctype):'';return '<div class="note-card'+(isCall?' note-call':'')+(isTk?' note-tuckin':'')+(ctf?' note-ct ct-'+ctf:'')+'" id="nc-'+n.id+'"><div class="note-head"><span class="note-time">'+self.fmtTime(n.ts)+(isCall?'<span class="note-call-badge">'+App.icon('phone')+(n.talk?App.fmtTalk(n.talk):'Call')+'</span>':'')+(isTk?'<span class="note-tk-badge">Tuck-in</span>':'')+(isTk?'':self.noteTypeTag(n))+'</span><div>'+(isTk?'<button class="note-edit" onclick="App.copyNote(\''+n.id+'\')" title="Copy">&#10697;</button> ':'')+'<button class="note-edit" onclick="App.'+(isCall?'editCall':'editNote')+'(\''+n.id+'\')" title="Edit">&#9998;</button> <button class="note-del" onclick="App.deleteNote(\''+n.id+'\')" title="Delete">&times;</button></div></div><div class="note-text-wrap"><div class="note-text">'+(isTk?self.tkNoteHtml(n.note):self.esc(n.note))+'</div></div></div>'}).join('');
+        el.innerHTML=list.map(function(n){var isCall=n.kind==='call',isTk=n.kind==='tuckin',ctf=(!isTk&&n.ctype)?self.noteTypeFamily(n.ctype):'';return '<div class="note-card'+(isCall?' note-call':'')+(isTk?' note-tuckin':'')+(ctf?' note-ct ct-'+ctf:'')+'" id="nc-'+n.id+'"><div class="note-head"><span class="note-time">'+self.fmtTime(n.ts)+(isCall?'<span class="note-call-badge">'+App.icon('phone')+(n.talk?App.fmtTalk(n.talk):'Call')+'</span>':'')+(isTk?'<span class="note-tk-badge">Tuck-in</span>':'')+(isTk?'':self.noteTypeTag(n))+'</span><div>'+(isTk?'<button class="note-edit" onclick="App.copyNote(\''+n.id+'\')" title="Copy">&#10697;</button> ':'')+'<button class="note-edit" onclick="App.'+(isCall?'editCall':'editNote')+'(\''+n.id+'\')" title="Edit">&#9998;</button> <button class="note-del" onclick="App.deleteNote(\''+n.id+'\')" title="Delete">&times;</button></div></div><div class="note-text-wrap"><div class="note-text">'+(isTk?self.tkNoteHtml(n.note):self.esc(n.note))+'</div></div>'+(isTk&&n.data?self.tkNoteFoot(n):'')+'</div>'}).join('');
     },
     showDeleteModal:function(id){this.delId=id;var m=this.members.find(function(x){return x.id===id});document.getElementById('delName').textContent=m?m.name:'this member';document.getElementById('deleteModal').classList.add('open');this.lockScroll()},
     hideDeleteModal:function(){document.getElementById('deleteModal').classList.remove('open');this.unlockScroll();this.delId=null},
