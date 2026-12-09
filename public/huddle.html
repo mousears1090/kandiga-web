@@ -818,6 +818,7 @@
         .note-ed.empty:before{content:attr(data-ph);color:var(--t3);pointer-events:none;float:left;height:0}
         .qa-card{position:relative;margin:6px 0;padding:8px 34px 8px 12px;border:1px solid var(--tk-bd);border-left:4px solid var(--tk);border-radius:9px;background:var(--tk-bg);user-select:none;white-space:normal}
         .qa-card.saved{padding-right:12px}
+        #noteInput .qa-card + br:has(+ .qa-card){display:none}
         .qa-q{font-weight:700;color:var(--t1);font-size:13.5px;line-height:1.4}
         .qa-a{color:var(--t2);font-size:14px;line-height:1.45;white-space:pre-line}
         #noteInput .qa-a{cursor:text;border-radius:6px;padding:2px 4px;margin:0 -4px}#noteInput .qa-a:hover{background:var(--bg-1)}
