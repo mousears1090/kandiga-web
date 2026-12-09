@@ -664,12 +664,12 @@
         .mb{padding:26px 28px}
         .notes-modal-wrap{width:min(1680px,97vw);height:min(94vh,1180px);max-height:none;align-items:stretch;gap:14px}
         .modal-notes{flex:1;min-width:0;width:auto;max-width:none;height:100%;max-height:none;border-radius:16px}
-        .notes-left{width:clamp(340px,32%,520px);padding:22px}
+        .notes-left{flex:1;width:auto;min-width:0;border-right:none;padding:22px 28px}
         .notes-ta{font-size:15.5px;line-height:1.65}
         .notes-list{padding:16px 20px}
         .note-card{border-radius:12px}
         .note-text{font-size:15px;line-height:1.65}
-        .side-panel{width:clamp(320px,25vw,440px);height:100%;max-height:none;border-radius:16px;box-shadow:var(--sh-lg)}
+        .side-panel{width:clamp(380px,32vw,600px);height:100%;max-height:none;border-radius:16px;box-shadow:var(--sh-lg)}
         .side-tabs{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--bd);background:var(--bg-2);flex:none}
         .side-tab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;font:inherit;font-size:13px;font-weight:700;
             color:var(--t3);background:transparent;border:1px solid transparent;border-radius:9px;cursor:pointer;transition:all 120ms}
@@ -679,6 +679,9 @@
         .side-tab .ic{width:15px;height:15px}
         .side-tab .dot{width:7px;height:7px;border-radius:50%;background:var(--tk)}
         .side-pane{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+        .side-tab{white-space:nowrap;min-width:0}@media(max-width:1400px){.side-tab{font-size:12.5px;padding:8px 6px;gap:5px}}
+        .side-count{font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:var(--bg-3);color:var(--t2)}
+        #historyPane .notes-list{padding:14px 16px}
         @media(max-width:1100px){.notes-modal-wrap{flex-direction:column;height:auto;max-height:96vh;overflow:auto}
             .modal-notes{height:80vh}.side-panel{width:100%;height:auto;min-height:360px}}
         /* today: cards */
@@ -759,7 +762,7 @@
         .note-as-chip:not(.on):not(:disabled):hover{border-color:var(--ctc);color:var(--ctc)}
         .note-as-chip.on{background:var(--ctc);border-color:var(--ctc);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
         /* tuck-in assessments */
-        .side-panel.wide{width:clamp(400px,36vw,620px)}
+        .side-panel.wide{width:clamp(440px,40vw,720px)}
         .tk-assess-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
         .tk-assess-l{font-size:11px;font-weight:750;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;margin-right:2px}
         .tk-assess-chip{font:inherit;font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:999px;border:1px solid var(--tk-bd);background:var(--bg-1);color:var(--tk);cursor:pointer}
@@ -1305,14 +1308,11 @@
                     <div class="notes-ta note-ed empty" id="noteInput" contenteditable="true" data-ph="Type a new note..."></div>
                     <button class="btn btn-p" style="align-self:center" id="noteActionBtn" onclick="App.saveOrAddNote()">Add Note</button>
                 </div>
-                <div class="notes-right">
-                    <div class="notes-right-header">Note History</div>
-                    <div class="notes-list" id="notesList"></div>
-                </div>
             </div>
         </div>
         <div class="hints-panel side-panel" id="hintsPanel">
             <div class="side-tabs" id="sideTabs"></div>
+            <div class="side-pane" id="historyPane" style="display:none"><div class="notes-list" id="notesList"></div></div>
             <div class="side-pane" id="tuckPane" style="display:none"></div>
             <div class="side-pane" id="hintsPane">
             <div class="hints-panel-header"><span>Quick Reference</span><button class="btn btn-sm" onclick="App.showHintForm()">+ Add</button></div>
@@ -3228,15 +3228,18 @@ var App={
         this.writeMemberCSV();this.afterTuckChange()},
     tuckQuickDate:function(n){this.tuckFieldChanged('date',this.isoAddDays(this.pacificNowInput().slice(0,10),n))},
     /* right side of the chart: Tuck-in (job aid) | Quick Reference */
-    setSideTab:function(t){this._sideTab=t;this._tkEditing=false;this.renderSidePanel();this._noteAs=t==='tuck'?'tuck':'type';this.renderNoteAs()},
+    setSideTab:function(t){this._sideTab=t;this._tkEditing=false;this.renderSidePanel();if(t==='history')return;this._noteAs=t==='tuck'?'tuck':'type';this.renderNoteAs()},
     renderSidePanel:function(){var m=this.notesMember();var tabs=document.getElementById('sideTabs');if(!tabs)return;
-        var t=this._sideTab||'hints',due=m&&this.tuckIsThisWeek(m);
-        tabs.innerHTML='<button class="side-tab tk'+(t==='tuck'?' on':'')+'" onclick="App.setSideTab(\'tuck\')">'
+        var t=this._sideTab||'history',due=m&&this.tuckIsThisWeek(m);
+        var nh=m?this.getNotesFor(m.id).length:0;
+        tabs.innerHTML='<button id="sideTabHist" class="side-tab'+(t==='history'?' on':'')+'" onclick="App.setSideTab(\'history\')">History'+(nh?' <span class="side-count">'+nh+'</span>':'')+'</button>'
+            +'<button class="side-tab tk'+(t==='tuck'?' on':'')+'" onclick="App.setSideTab(\'tuck\')">'
             +'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'
             +'Tuck-in Job Aid'+(due?'<span class="dot" title="Tuck-in this week"></span>':'')+'</button>'
             +'<button class="side-tab'+(t==='hints'?' on':'')+'" onclick="App.setSideTab(\'hints\')">Quick Reference</button>';
         document.getElementById('tuckPane').style.display=t==='tuck'?'':'none';
-        document.getElementById('hintsPane').style.display=t==='tuck'?'none':'';
+        document.getElementById('hintsPane').style.display=t==='hints'?'':'none';
+        document.getElementById('historyPane').style.display=t==='history'?'':'none';
         var hp=document.getElementById('hintsPanel');if(hp)hp.classList.toggle('wide',t==='tuck'&&this.tkAssessments().length>0);
         if(t==='tuck')this.renderTuckPane()},
     renderTuckPaneSimple:function(){var el=document.getElementById('tuckPane');if(!el)return;var m=this.notesMember(),self=this;
@@ -4368,7 +4371,7 @@ var App={
         var self=this;var groups=this.getHintGroups();
         Object.keys(groups).forEach(function(g){self.collapsedGroups[g]=true});
         this.renderHints();
-        if(!this._sideTab){var tst=this.tuckState(m);this._sideTab=this.tuckIsThisWeek(m)?'tuck':'hints'}
+        if(!this._sideTab){var tst=this.tuckState(m);this._sideTab=this.tuckIsThisWeek(m)?'tuck':'history'}
         this._tkEditing=false;this.renderSidePanel();
         this._noteAs=this._sideTab==='tuck'?'tuck':'type';this.renderNoteAs();
         document.getElementById('notesModal').classList.add('open');this.lockScroll();
@@ -4438,6 +4441,7 @@ var App={
         this.showNotesModal(id);
     },
     renderNotesList:function(){
+        var hb=document.getElementById('sideTabHist');if(hb){var nh=this.getNotesFor(this.notesForId).length;hb.innerHTML='History'+(nh?' <span class="side-count">'+nh+'</span>':'')}
         var list=this.getNotesFor(this.notesForId),self=this;
         var el=document.getElementById('notesList');
         if(!list.length){el.innerHTML='<div class="notes-empty">No notes yet.<br>Write one on the left.</div>';return}
