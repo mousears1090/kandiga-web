@@ -823,6 +823,8 @@
         .qa-card.saved{padding-right:12px}
         #noteInput .qa-card + br:has(+ .qa-card){display:none}
         .qa-q{font-weight:700;color:var(--t1);font-size:13.5px;line-height:1.4}
+        #noteInput .qa-q{cursor:text;border-radius:6px;padding:1px 4px;margin:0 -4px}#noteInput .qa-q:hover{background:var(--bg-1)}
+        .qa-edit-q{display:block;width:100%;font:inherit;font-weight:700;font-size:13.5px;padding:5px 9px;margin-bottom:5px;border:1px solid var(--tk-bd);border-radius:8px;background:var(--bg-1);color:var(--t1);outline:none}.qa-edit-q:focus,.qa-edit:focus{border-color:var(--tk)}
         .qa-a{color:var(--t2);font-size:14px;line-height:1.45;white-space:pre-line}
         #noteInput .qa-a{cursor:text;border-radius:6px;padding:2px 4px;margin:0 -4px}#noteInput .qa-a:hover{background:var(--bg-1)}
         .qa-card.editing{border-color:var(--tk)}.qa-edit{display:block;width:100%;min-height:44px;font:inherit;font-size:14px;line-height:1.45;padding:7px 9px;border:1px solid var(--tk-bd);border-radius:8px;background:var(--bg-1);color:var(--t1);outline:none;resize:vertical;user-select:text}.qa-a.miss{color:var(--t3);font-style:italic}
@@ -2373,7 +2375,7 @@ var App={
         Object.defineProperty(el,'value',{get:function(){return self.noteEdGet(el)},set:function(v){self.noteEdSet(el,v)}});
         function sync(){el.classList.toggle('empty',!el.textContent.trim()&&!el.querySelector('.qa-card'))}
         el.addEventListener('input',sync);
-        el.addEventListener('paste',function(e){if(e.target&&e.target.tagName==='TEXTAREA')return;e.preventDefault();var t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
+        el.addEventListener('paste',function(e){if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;e.preventDefault();var t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
         document.addEventListener('selectionchange',function(){var s=window.getSelection();if(s.rangeCount&&el.contains(s.anchorNode))self._noteRange=s.getRangeAt(0).cloneRange()});
         el._sync=sync},
     noteEdGet:function(el){var out='';
@@ -2381,29 +2383,38 @@ var App={
         function walk(n){n.childNodes.forEach(function(c){
             if(c.nodeType===3){out+=c.nodeValue.replace(/\u00a0/g,' ');return}
             if(c.nodeType!==1)return;
-            if(c.classList.contains('qa-card')){var ed=c.querySelector('textarea.qa-edit');nl();out+='Q: '+c.getAttribute('data-q')+'\nA: '+String(ed?(ed.value.trim()||'(not answered)'):c.getAttribute('data-a')).replace(/\n/g,'\n   ')+'\n';return}
+            if(c.classList.contains('qa-card')){var ed=c.querySelector('textarea.qa-edit'),eq=c.querySelector('input.qa-edit-q');nl();out+='Q: '+((eq&&eq.value.trim())||c.getAttribute('data-q'))+'\nA: '+String(ed?(ed.value.trim()||'(not answered)'):c.getAttribute('data-a')).replace(/\n/g,'\n   ')+'\n';return}
             if(c.tagName==='BR'){if(!(c.previousSibling&&c.previousSibling.nodeType===1&&c.previousSibling.classList.contains('qa-card')))out+='\n';return}
             if(c.tagName==='DIV'||c.tagName==='P'){nl();walk(c);return}
             walk(c)})}
         walk(el);return out.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()},
     noteEdCard:function(q,a,key){var e=this.esc;
         return '<div class="qa-card" contenteditable="false" data-q="'+e(q)+'" data-a="'+e(a)+'"'+(key?' data-key="'+e(key)+'"':'')+'>'
-            +'<div class="qa-q">'+e(q)+'</div><div class="qa-a" title="Click to type" onmousedown="event.preventDefault()" onclick="App.noteEdEditCard(this)">'+e(a)+'</div>'
+            +'<div class="qa-q" title="Click to edit" onmousedown="event.preventDefault()" onclick="App.noteEdEditCard(this,\'q\')">'+e(q)+'</div><div class="qa-a" title="Click to type" onmousedown="event.preventDefault()" onclick="App.noteEdEditCard(this,\'a\')">'+e(a)+'</div>'
             +'<button type="button" class="qa-x" title="Remove from note" onmousedown="event.preventDefault()" onclick="App.noteEdRemove(this)">&times;</button></div>'},
     noteEdSet:function(el,v){var ls=String(v||'').split('\n'),h='',self=this;
         for(var i=0;i<ls.length;i++){var l=ls[i];
             if(l.indexOf('Q: ')===0&&ls[i+1]!=null&&ls[i+1].indexOf('A: ')===0){var ea=ls[i+1].slice(3);i++;while(ls[i+1]!=null&&ls[i+1].indexOf('   ')===0){ea+='\n'+ls[i+1].slice(3);i++}h+=self.noteEdCard(l.slice(3),ea)+'<br>';continue}
             h+=self.esc(l)+(i<ls.length-1?'<br>':'')}
         el.innerHTML=h;this._noteRange=null;if(el._sync)el._sync()},
-    noteEdEditCard:function(div){var c=div.closest('.qa-card');if(!c||c.querySelector('textarea.qa-edit'))return;var self=this,cur=c.getAttribute('data-a')||'';
-        if(/^\(not answered\)$|^Not done$/.test(cur))cur='';var ta=document.createElement('textarea');ta.className='qa-edit';ta.value=cur;ta.rows=Math.max(2,cur.split('\n').length+1);ta.placeholder='Type the answer...';
-        div.textContent='';div.appendChild(ta);c.classList.add('editing');self.tkGrow(ta);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
+    noteEdEditCard:function(div,which){var c=div.closest('.qa-card');if(!c||c.classList.contains('editing'))return;var self=this,cur=c.getAttribute('data-a')||'';
+        if(/^\(not answered\)$|^Not done$/.test(cur))cur='';
+        var qd=c.querySelector('.qa-q'),ad=c.querySelector('.qa-a');
+        var qi=document.createElement('input');qi.className='qa-edit-q';qi.value=c.getAttribute('data-q')||'';qi.placeholder='Title';
+        var ta=document.createElement('textarea');ta.className='qa-edit';ta.value=cur;ta.rows=Math.max(2,cur.split('\n').length+1);ta.placeholder='Type the answer...';
+        qd.textContent='';qd.appendChild(qi);ad.textContent='';ad.appendChild(ta);c.classList.add('editing');self.tkGrow(ta);
+        var f=which==='q'?qi:ta;f.focus();f.setSelectionRange(f.value.length,f.value.length);
         ta.addEventListener('input',function(){self.tkGrow(ta)});
-        ta.addEventListener('keydown',function(e){if(e.key==='Escape'||(e.key==='Enter'&&(e.ctrlKey||e.metaKey))){e.preventDefault();ta.blur()}e.stopPropagation()});
-        ta.addEventListener('blur',function(){self.noteEdCardDone(ta)})},
-    noteEdCardDone:function(ta){var c=ta.closest('.qa-card'),div=ta.parentNode;if(!c||!div)return;var v=ta.value.replace(/\s+$/,'').replace(/^\s+/,'');
-        c.setAttribute('data-a',v||'(not answered)');c.removeAttribute('data-key');c.classList.remove('editing');c.classList.add('edited');
-        div.textContent=v||'(not answered)';div.classList.toggle('miss',!v);var el=document.getElementById('noteInput');if(el&&el._sync)el._sync()},
+        [qi,ta].forEach(function(x){x.addEventListener('keydown',function(e){
+            if(e.key==='Escape'||(e.key==='Enter'&&(e.ctrlKey||e.metaKey))){e.preventDefault();x.blur();self.noteEdCardDone(c)}
+            else if(x===qi&&e.key==='Enter'){e.preventDefault();ta.focus()}
+            e.stopPropagation()});
+            x.addEventListener('blur',function(){setTimeout(function(){if(c.contains(document.activeElement))return;self.noteEdCardDone(c)},0)})})},
+    noteEdCardDone:function(c){if(!c||!c.classList||!c.classList.contains('editing'))return;var qi=c.querySelector('input.qa-edit-q'),ta=c.querySelector('textarea.qa-edit');
+        var v=ta?ta.value.replace(/\s+$/,'').replace(/^\s+/,''):'',q=qi?qi.value.trim():'';if(!q)q=c.getAttribute('data-q')||'Note';
+        c.setAttribute('data-q',q);c.setAttribute('data-a',v||'(not answered)');c.removeAttribute('data-key');c.classList.remove('editing');c.classList.add('edited');
+        var qd=c.querySelector('.qa-q'),ad=c.querySelector('.qa-a');qd.textContent=q;ad.textContent=v||'(not answered)';ad.classList.toggle('miss',!v);
+        var el=document.getElementById('noteInput');if(el&&el._sync)el._sync()},
     noteEdRemove:function(btn){var c=btn.closest('.qa-card');if(!c)return;var n=c.nextSibling;if(n&&n.nodeName==='BR')n.remove();c.remove();
         var el=document.getElementById('noteInput');if(el&&el._sync)el._sync()},
     noteEdInsert:function(list){var el=document.getElementById('noteInput');if(!el||!list.length)return;var self=this;
@@ -2429,7 +2440,7 @@ var App={
         if(!shown.length)return this.toast('Nothing filled in yet','danger');this.noteEdInsert(shown.map(function(it){return self.tkQA(m,it)}))},
     noteEdRefresh:function(){var el=document.getElementById('noteInput'),m=this.notesMember();if(!el||!m)return;var self=this,cards=el.querySelectorAll('.qa-card[data-key]');if(!cards.length)return;
         var all=this.tkAllItems(this.tkPlan(m));
-        cards.forEach(function(c){var it=all.find(function(x){return x.key===c.getAttribute('data-key')});if(!it)return;var a=self.tkQA(m,it).a;
+        cards.forEach(function(c){var it=all.find(function(x){return x.key===c.getAttribute('data-key')});if(!it||c.classList.contains('editing'))return;var a=self.tkQA(m,it).a;
             c.setAttribute('data-a',a);var d=c.querySelector('.qa-a');if(d)d.textContent=a})},
     /* ===== NOTE CRUD (auto-saves to CSV) ===== */
     editingNoteId:null,
@@ -3012,8 +3023,19 @@ var App={
             if(l.indexOf('✗ ')===0){out.push('<div class="tkn-no">'+e+'</div>');continue}
             out.push('<div class="tkn-line">'+(e||'&nbsp;')+'</div>')}
         return out.join('')},
-    copyNote:function(id){var n=(this.notes||[]).find(function(x){return x.id===id});if(!n)return;var self=this;
-        try{navigator.clipboard.writeText(n.note).then(function(){self.toast('Copied','success')},function(){self.toast('Could not copy','danger')})}catch(e){this.toast('Could not copy','danger')}},
+    noteRichHtml:function(t){var self=this,ls=String(t||'').split('\n'),h=[];
+        ls.forEach(function(l,i){var e=self.esc(l);
+            if(l.indexOf('Q: ')===0)h.push('<b>'+self.esc(l.slice(3))+'</b>');
+            else if(l.indexOf('A: ')===0)h.push(self.esc(l.slice(3)));
+            else if(l.indexOf('   ')===0&&i>0)h.push(self.esc(l.slice(3)));
+            else if(i===0&&/ — /.test(l))h.push('<b>'+e+'</b>');
+            else h.push(e)});
+        return '<div style="font-family:Arial,sans-serif;font-size:11pt">'+h.join('<br>')+'</div>'},
+    notePlainCopy:function(t){return String(t||'').split('\n').map(function(l){return l.indexOf('Q: ')===0||l.indexOf('A: ')===0||l.indexOf('   ')===0?l.slice(3):l}).join('\n')},
+    copyRich:function(t,msg){var self=this,plain=String(t||''),html=this.noteRichHtml(t);
+        function fail(){try{navigator.clipboard.writeText(plain).then(function(){self.toast(msg,'success')},function(){self.toast('Could not copy','danger')})}catch(e){self.toast('Could not copy','danger')}}
+        try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]).then(function(){self.toast(msg,'success')},fail)}else fail()}catch(e){fail()}},
+    copyNote:function(id){var n=(this.notes||[]).find(function(x){return x.id===id});if(!n)return;this.copyRich(n.note,'Copied')},
     /* --- writing assessments: plain text or JSON --- */
     tkType:function(t){t=String(t||'check').toLowerCase().replace(/[^a-z\/]/g,'');return {'yes/no':'yesno',yesno:'yesno',checkbox:'check',check:'check',number:'number',numeric:'number',choice:'choice',buttons:'choice',options:'choice',
         dropdown:'dropdown',select:'dropdown',menu:'dropdown',list:'dropdown',date:'date',text:'text',short:'text',longtext:'longtext',long:'longtext',paragraph:'longtext',textarea:'longtext',multiline:'longtext',notes:'longtext',
