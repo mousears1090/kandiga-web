@@ -825,7 +825,7 @@
         .qa-q{font-weight:700;color:var(--t1);font-size:13.5px;line-height:1.4}
         #noteInput .qa-q{cursor:text;border-radius:6px;padding:1px 4px;margin:0 -4px}#noteInput .qa-q:hover{background:var(--bg-1)}
         .qa-edit-q{display:block;width:100%;font:inherit;font-weight:700;font-size:13.5px;padding:5px 9px;margin-bottom:5px;border:1px solid var(--tk-bd);border-radius:8px;background:var(--bg-1);color:var(--t1);outline:none}.qa-edit-q:focus,.qa-edit:focus{border-color:var(--tk)}
-        .qa-a{color:var(--t2);font-size:14px;line-height:1.45;white-space:pre-line}
+        .qa-a{color:var(--t2);font-size:14px;line-height:1.45;white-space:pre-line}.qa-lbl{font-weight:700;color:var(--t1)}
         #noteInput .qa-a{cursor:text;border-radius:6px;padding:2px 4px;margin:0 -4px}#noteInput .qa-a:hover{background:var(--bg-1)}
         .qa-card.editing{border-color:var(--tk)}.qa-edit{display:block;width:100%;min-height:44px;font:inherit;font-size:14px;line-height:1.45;padding:7px 9px;border:1px solid var(--tk-bd);border-radius:8px;background:var(--bg-1);color:var(--t1);outline:none;resize:vertical;user-select:text}.qa-a.miss{color:var(--t3);font-style:italic}
         .qa-x{position:absolute;top:5px;right:6px;width:22px;height:22px;border:0;border-radius:6px;background:transparent;color:var(--t3);font-size:16px;line-height:1;cursor:pointer}
@@ -2388,9 +2388,11 @@ var App={
             if(c.tagName==='DIV'||c.tagName==='P'){nl();walk(c);return}
             walk(c)})}
         walk(el);return out.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()},
+    qaAnsHtml:function(a){var self=this;return String(a==null?'':a).split('\n').map(function(l){var m=/^([^:\n]{1,40}):(\s.*|)$/.exec(l);
+            if(m&&/[A-Za-z]/.test(m[1])&&!/\d$/.test(m[1].trim()))return '<b class="qa-lbl">'+self.esc(m[1])+':</b>'+self.esc(m[2]);return self.esc(l)}).join('\n')},
     noteEdCard:function(q,a,key){var e=this.esc;
         return '<div class="qa-card" contenteditable="false" data-q="'+e(q)+'" data-a="'+e(a)+'"'+(key?' data-key="'+e(key)+'"':'')+'>'
-            +'<div class="qa-q" title="Click to edit" onmousedown="event.preventDefault()" onclick="App.noteEdEditCard(this,\'q\')">'+e(q)+'</div><div class="qa-a" title="Click to type" onmousedown="event.preventDefault()" onclick="App.noteEdEditCard(this,\'a\')">'+e(a)+'</div>'
+            +'<div class="qa-q" title="Click to edit" onmousedown="event.preventDefault()" onclick="App.noteEdEditCard(this,\'q\')">'+e(q)+'</div><div class="qa-a" title="Click to type" onmousedown="event.preventDefault()" onclick="App.noteEdEditCard(this,\'a\')">'+this.qaAnsHtml(a)+'</div>'
             +'<button type="button" class="qa-x" title="Remove from note" onmousedown="event.preventDefault()" onclick="App.noteEdRemove(this)">&times;</button></div>'},
     noteEdSet:function(el,v){var ls=String(v||'').split('\n'),h='',self=this;
         for(var i=0;i<ls.length;i++){var l=ls[i];
@@ -2413,7 +2415,7 @@ var App={
     noteEdCardDone:function(c){if(!c||!c.classList||!c.classList.contains('editing'))return;var qi=c.querySelector('input.qa-edit-q'),ta=c.querySelector('textarea.qa-edit');
         var v=ta?ta.value.replace(/\s+$/,'').replace(/^\s+/,''):'',q=qi?qi.value.trim():'';if(!q)q=c.getAttribute('data-q')||'Note';
         c.setAttribute('data-q',q);c.setAttribute('data-a',v||'(not answered)');c.removeAttribute('data-key');c.classList.remove('editing');c.classList.add('edited');
-        var qd=c.querySelector('.qa-q'),ad=c.querySelector('.qa-a');qd.textContent=q;ad.textContent=v||'(not answered)';ad.classList.toggle('miss',!v);
+        var qd=c.querySelector('.qa-q'),ad=c.querySelector('.qa-a');qd.textContent=q;ad.innerHTML=this.qaAnsHtml(v||'(not answered)');ad.classList.toggle('miss',!v);
         var el=document.getElementById('noteInput');if(el&&el._sync)el._sync()},
     noteEdRemove:function(btn){var c=btn.closest('.qa-card');if(!c)return;var n=c.nextSibling;if(n&&n.nodeName==='BR')n.remove();c.remove();
         var el=document.getElementById('noteInput');if(el&&el._sync)el._sync()},
@@ -2441,7 +2443,7 @@ var App={
     noteEdRefresh:function(){var el=document.getElementById('noteInput'),m=this.notesMember();if(!el||!m)return;var self=this,cards=el.querySelectorAll('.qa-card[data-key]');if(!cards.length)return;
         var all=this.tkAllItems(this.tkPlan(m));
         cards.forEach(function(c){var it=all.find(function(x){return x.key===c.getAttribute('data-key')});if(!it||c.classList.contains('editing'))return;var a=self.tkQA(m,it).a;
-            c.setAttribute('data-a',a);var d=c.querySelector('.qa-a');if(d)d.textContent=a})},
+            c.setAttribute('data-a',a);var d=c.querySelector('.qa-a');if(d)d.innerHTML=self.qaAnsHtml(a)})},
     /* ===== NOTE CRUD (auto-saves to CSV) ===== */
     editingNoteId:null,
     saveOrAddNote:function(){
@@ -3013,9 +3015,9 @@ var App={
         for(var i=0;i<ls.length;i++){var l=ls[i],e=self.esc(l);
             if(i===0&&!noHead){out.push('<div class="tkn-h">'+e+'</div>');continue}
             if(l.indexOf('Q: ')===0&&ls[i+1]!=null&&ls[i+1].indexOf('A: ')===0){var a=ls[i+1];while(ls[i+2]!=null&&ls[i+2].indexOf('   ')===0){a+='\n'+ls[i+2].slice(3);i++}
-                out.push('<div class="qa-card saved"><div class="qa-q">'+self.esc(l.slice(3))+'</div><div class="qa-a'+(/^A: \(not answered\)|^A: Not done/.test(a)?' miss':'')+'">'+self.esc(a.slice(3))+'</div></div>');i++;continue}
+                out.push('<div class="qa-card saved"><div class="qa-q">'+self.esc(l.slice(3))+'</div><div class="qa-a'+(/^A: \(not answered\)|^A: Not done/.test(a)?' miss':'')+'">'+self.qaAnsHtml(a.slice(3))+'</div></div>');i++;continue}
             if(l.indexOf('Q: ')===0){out.push('<div class="tkn-q">'+self.esc(l.slice(3))+'</div>');continue}
-            if(l.indexOf('A: ')===0){out.push('<div class="tkn-a">'+self.esc(l.slice(3))+'</div>');continue}
+            if(l.indexOf('A: ')===0){out.push('<div class="tkn-a">'+self.qaAnsHtml(l.slice(3))+'</div>');continue}
             if(l.indexOf('CRITICAL:')===0){out.push('<div class="tkn-crit">'+e+'</div>');continue}
             if(l.indexOf('FLAGS:')===0||l.indexOf('⚠')===0){out.push('<div class="tkn-flag">'+e+'</div>');continue}
             if(/^— .* —$/.test(l)){out.push('<div class="tkn-sec">'+self.esc(l.replace(/^— | —$/g,''))+'</div>');continue}
@@ -3026,8 +3028,8 @@ var App={
     noteRichHtml:function(t){var self=this,ls=String(t||'').split('\n'),h=[];
         ls.forEach(function(l,i){var e=self.esc(l);
             if(l.indexOf('Q: ')===0)h.push('<b>'+self.esc(l.slice(3))+'</b>');
-            else if(l.indexOf('A: ')===0)h.push(self.esc(l.slice(3)));
-            else if(l.indexOf('   ')===0&&i>0)h.push(self.esc(l.slice(3)));
+            else if(l.indexOf('A: ')===0)h.push(self.qaAnsHtml(l.slice(3)).replace(/<b class="qa-lbl">/g,'<b>'));
+            else if(l.indexOf('   ')===0&&i>0)h.push(self.qaAnsHtml(l.slice(3)).replace(/<b class="qa-lbl">/g,'<b>'));
             else if(i===0&&/ — /.test(l))h.push('<b>'+e+'</b>');
             else h.push(e)});
         return '<div style="font-family:Arial,sans-serif;font-size:11pt">'+h.join('<br>')+'</div>'},
