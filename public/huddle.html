@@ -882,6 +882,13 @@
         .qa-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
         .qa-f{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--t2)}
         .qa-reads{font-size:12.5px;color:var(--t3);font-style:italic}
+        #noteInput .qa-card{padding-right:62px}
+        .qa-plus{position:absolute;top:5px;right:32px;width:24px;height:22px;border:1px solid var(--tk-bd);border-radius:6px;background:var(--bg-1);color:var(--tk);font-size:15px;font-weight:800;line-height:1;cursor:pointer}
+        .qa-plus:hover{background:var(--tk);color:#fff;border-color:var(--tk)}
+        .qa-more{margin-top:7px}
+        .qa-more-ta{display:block;width:100%;min-height:36px;font:inherit;font-size:14px;line-height:1.45;padding:6px 9px;border:1px dashed var(--tk-bd);border-radius:8px;background:var(--bg-1);color:var(--t1);outline:none;resize:none;overflow:hidden;user-select:text;-webkit-user-select:text;box-sizing:border-box}
+        .qa-more-ta:focus{border-style:solid;border-color:var(--tk)}
+        .qa-more-v{margin-top:4px;padding-left:10px;border-left:2px solid var(--tk-bd);color:var(--t1);font-size:14px;white-space:pre-line}
         .qa-card.qa-crit{border-color:var(--red);border-left-color:var(--red);background:rgba(220,38,38,.08)}.qa-card.qa-crit .qa-q{color:var(--red)}
         .at-menu{position:fixed;z-index:5000;display:none;min-width:260px;max-width:420px;max-height:300px;overflow:auto;background:var(--bg-1);border:1px solid var(--bd);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:4px}
         .at-head{font-size:11px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;padding:6px 10px 4px}
@@ -2475,19 +2482,33 @@ var App={
         function walk(n){n.childNodes.forEach(function(c){
             if(c.nodeType===3){out+=c.nodeValue.replace(/\u00a0/g,' ');return}
             if(c.nodeType!==1)return;
-            if(c.classList.contains('qa-card')){var ed=c.querySelector('textarea.qa-edit'),eq=c.querySelector('input.qa-edit-q');nl();out+='Q: '+((eq&&eq.value.trim())||c.getAttribute('data-q'))+'\nA: '+String(ed?(ed.value.trim()||'(not answered)'):c.getAttribute('data-a')).replace(/\n/g,'\n   ')+'\n';return}
+            if(c.classList.contains('qa-card')){var ed=c.querySelector('textarea.qa-edit'),eq=c.querySelector('input.qa-edit-q');nl();out+='Q: '+((eq&&eq.value.trim())||c.getAttribute('data-q'))+'\nA: '+String(ed?(ed.value.trim()||'(not answered)'):c.getAttribute('data-a')).replace(/\n/g,'\n   ')+App.noteMoreText(c)+'\n';return}
             if(c.tagName==='BR'){if(!(c.previousSibling&&c.previousSibling.nodeType===1&&c.previousSibling.classList.contains('qa-card')))out+='\n';return}
             if(c.tagName==='DIV'||c.tagName==='P'){nl();walk(c);return}
             walk(c)})}
         walk(el);return out.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()},
     qaAnsHtml:function(a){var self=this;return String(a==null?'':a).split('\n').map(function(l){var m=/^([^:\n]{1,40}):(\s.*|)$/.exec(l);
             if(m&&/[A-Za-z]/.test(m[1])&&!/\d$/.test(m[1].trim()))return '<b class="qa-lbl">'+self.esc(m[1])+':</b>'+self.esc(m[2]);return self.esc(l)}).join('\n')},
-    noteEdCard:function(q,a,key,at){var e=this.esc,it=this.noteCardItem(key,at),ctl=this.noteIsCtl(it);
-        return '<div class="qa-card" contenteditable="false" data-q="'+e(q)+'" data-a="'+e(a)+'"'+(key?' data-key="'+e(key)+'"':'')+(at?' data-at="'+e(at)+'"':'')+'>'
+    noteEdCard:function(q,a,key,at,x){var e=this.esc,it=this.noteCardItem(key,at),ctl=this.noteIsCtl(it),cls='';
+        if(it){var av=this.noteAtVal(it,a);if(this.tkHas(av)&&this.tkFlag(it,av,null))cls=' qa-flag'}else if(q==='CRITICAL'&&!key)cls=' qa-crit';
+        return '<div class="qa-card'+cls+'" contenteditable="false" data-q="'+e(q)+'" data-a="'+e(a)+'"'+(key?' data-key="'+e(key)+'"':'')+(at?' data-at="'+e(at)+'"':'')+'>'
             +'<div class="qa-q" title="Click to edit" onmousedown="event.preventDefault()" onclick="App.noteEdEditCard(this,\'q\')">'+e(q)+'</div>'
             +(ctl?'<div class="qa-a qa-ctl">'+this.noteCtlHtml(it,a)+'</div>'
                 :'<div class="qa-a'+(a==='(not answered)'?' miss':'')+'" title="Click to type" onmousedown="event.preventDefault()" onclick="App.noteEdEditCard(this,\'a\')">'+this.qaAnsHtml(a)+'</div>')
+            +(x?this.noteMoreHtml(x):'')
+            +'<button type="button" class="qa-plus" title="Add more details under this answer" onmousedown="event.preventDefault()" onclick="App.noteMore(this)">+</button>'
             +'<button type="button" class="qa-x" title="Remove from note" onmousedown="event.preventDefault()" onclick="App.noteEdRemove(this)">&times;</button></div>'},
+    noteMoreHtml:function(x){return '<div class="qa-more"><textarea class="qa-more-ta" rows="1" placeholder="More details..." oninput="App.tkGrow(this)" onblur="App.noteMoreBlur(this)" onkeydown="event.stopPropagation()">'+this.esc(x||'')+'</textarea></div>'},
+    noteMore:function(btn){var c=btn.closest('.qa-card');if(!c)return;if(c.classList.contains('editing'))this.noteEdCardDone(c);var t=c.querySelector('.qa-more-ta');
+        if(!t){c.querySelector('.qa-plus').insertAdjacentHTML('beforebegin',this.noteMoreHtml(''));t=c.querySelector('.qa-more-ta')}
+        t.focus();t.setSelectionRange(t.value.length,t.value.length);this.tkGrow(t)},
+    noteMoreBlur:function(t){if(!t.value.trim()){var m=t.closest('.qa-more');if(m)m.remove()}var el=document.getElementById('noteInput');if(el&&el._sync)el._sync()},
+    noteMoreText:function(c){var t=c.querySelector('textarea.qa-more-ta');if(!t)return '';var v=t.value.replace(/\s+$/,'');if(!v.trim())return '';
+        return v.split('\n').map(function(x){return '\n   + '+x}).join('')},
+    /* a saved note's question: find which assessment question it was, so its buttons come back */
+    noteFindAt:function(q,ctx){var self=this,sl=this.tkSlug(q),hit=null;if(!sl)return '';
+        function look(a,ph){if(hit||!a)return;self.noteAtItems(a,ph).some(function(it){if(self.tkSlug(it.q)===sl){hit=a.id+'|'+ph+'|'+it.key;return true}return false})}
+        if(ctx)look(ctx.a,ctx.ph);this.tkAssessments().forEach(function(a){look(a,'initial');look(a,'followup')});return hit||''},
     /* which assessment question a card is (from @ or from the Assessments tab) */
     noteCardItem:function(key,at){if(at){var f=this.noteAtFind(at);return (f&&f.it)||null}
         if(key){var m=this.notesMember();if(!m)return null;return this.tkAllItems(this.tkPlan(m)).find(function(x){return x.key===key})||null}return null},
@@ -2524,11 +2545,14 @@ var App={
         else{ad.className='qa-a'+(a==='(not answered)'?' miss':'');ad.setAttribute('onclick',"App.noteEdEditCard(this,'a')");ad.setAttribute('onmousedown','event.preventDefault()');ad.innerHTML=this.qaAnsHtml(a)}},
     noteEdFocusCard:function(n){if(!n)return;var f=n.querySelector('.qa-ctl button.on,.qa-ctl button,.qa-ctl input,.qa-ctl select');
         if(f){f.focus();if(n.scrollIntoView)n.scrollIntoView({block:'nearest'});return}this.noteEdEditCard(n.querySelector('.qa-a'),'a')},
-    noteEdSet:function(el,v){var ls=String(v||'').split('\n'),h='',self=this;
-        for(var i=0;i<ls.length;i++){var l=ls[i];
-            if(l.indexOf('Q: ')===0&&ls[i+1]!=null&&ls[i+1].indexOf('A: ')===0){var ea=ls[i+1].slice(3);i++;while(ls[i+1]!=null&&ls[i+1].indexOf('   ')===0){ea+='\n'+ls[i+1].slice(3);i++}h+=self.noteEdCard(l.slice(3),ea)+'<br>';continue}
+    noteEdSet:function(el,v){var ls=String(v||'').split('\n'),h='',self=this,ctx=null,list=this.tkAssessments();
+        for(var i=0;i<ls.length;i++){var l=ls[i],hm;
+            if(l.indexOf('Q: ')===0&&ls[i+1]!=null&&ls[i+1].indexOf('A: ')===0){var ea=ls[i+1].slice(3),xs=[];i++;
+                while(ls[i+1]!=null&&ls[i+1].indexOf('   ')===0){var cl=ls[i+1].slice(3);if(cl.indexOf('+ ')===0)xs.push(cl.slice(2));else ea+='\n'+cl;i++}
+                var q=l.slice(3);h+=self.noteEdCard(q,ea,'',q==='CRITICAL'?'':self.noteFindAt(q,ctx),xs.join('\n'))+'<br>';continue}
+            if((hm=/^(.+?) \u2014 (Initial|Follow-up)$/.exec(l.trim()))){var aa=list.find(function(a){return a.name===hm[1]});ctx=aa?{a:aa,ph:hm[2]==='Initial'?'initial':'followup'}:null}
             h+=self.esc(l)+(i<ls.length-1?'<br>':'')}
-        el.innerHTML=h;this._noteRange=null;if(el._sync)el._sync()},
+        el.innerHTML=h;[].forEach.call(el.querySelectorAll('.qa-more-ta'),function(t){self.tkGrow(t)});this._noteRange=null;if(el._sync)el._sync()},
     noteEdEditCard:function(div,which){var c=div.closest('.qa-card');if(!c||c.classList.contains('editing'))return;if(which==='a'&&c.querySelector('.qa-a.qa-ctl'))return;var self=this,cur=c.getAttribute('data-a')||'';
         if(/^\(not answered\)$|^Not done$/.test(cur))cur='';
         var f=this.noteAtFind(c.getAttribute('data-at')),it=f&&f.it,ch=it?this.tkBChoices(it.type||'check',it.options):null;
@@ -2628,9 +2652,9 @@ var App={
             while(tmp.firstChild)after.parentNode.insertBefore(tmp.firstChild,ref);return card}
         function drop(card){var n=card.nextSibling;if(n&&n.nodeName==='BR')n.remove();card.remove()}
         var base=f.a.id+'|'+f.ph+'|',after=c;
-        (it.critical||[]).forEach(function(cr){var ck=base+it.key+'|'+self.tkSlug(cr.text),ex=el.querySelector('.qa-card[data-crit="'+ck+'"]'),hit=answered&&self.tkCond(it,val,cr.when);
+        (it.critical||[]).forEach(function(cr){var ck=base+it.key+'|'+self.tkSlug(cr.text),ex=el.querySelector('.qa-card[data-crit="'+ck+'"]')||[].filter.call(el.querySelectorAll('.qa-card.qa-crit:not([data-crit])'),function(x){return x.getAttribute('data-a')===cr.text})[0]||null,hit=answered&&self.tkCond(it,val,cr.when);
             if(hit&&!ex){ex=put(after,self.noteEdCard('CRITICAL',cr.text));ex.classList.add('qa-crit');ex.setAttribute('data-crit',ck)}
-            if(!hit&&ex){drop(ex);ex=null}if(ex)after=ex});
+            if(!hit&&ex){drop(ex);ex=null}if(ex){ex.setAttribute('data-crit',ck);after=ex}});
         f.items.filter(function(k){return k.if&&k.if.ref===it.key}).forEach(function(k){var ak=base+k.key,ex=el.querySelector('.qa-card[data-at="'+ak+'"]'),show=answered&&self.tkCond(it,val,k.if.is);
             if(show&&!ex)ex=put(after,self.noteEdCard(k.q,'(not answered)','',ak));
             if(!show&&ex&&ex.getAttribute('data-a')==='(not answered)'&&!ex.classList.contains('editing')){drop(ex);ex=null}
@@ -3219,8 +3243,8 @@ var App={
     tkNoteHtml:function(t,noHead){var self=this,ls=String(t||'').split('\n'),out=[];
         for(var i=0;i<ls.length;i++){var l=ls[i],e=self.esc(l);
             if(i===0&&!noHead){out.push('<div class="tkn-h">'+e+'</div>');continue}
-            if(l.indexOf('Q: ')===0&&ls[i+1]!=null&&ls[i+1].indexOf('A: ')===0){var a=ls[i+1];while(ls[i+2]!=null&&ls[i+2].indexOf('   ')===0){a+='\n'+ls[i+2].slice(3);i++}
-                out.push('<div class="qa-card saved"><div class="qa-q">'+self.esc(l.slice(3))+'</div><div class="qa-a'+(/^A: \(not answered\)|^A: Not done/.test(a)?' miss':'')+'">'+self.qaAnsHtml(a.slice(3))+'</div></div>');i++;continue}
+            if(l.indexOf('Q: ')===0&&ls[i+1]!=null&&ls[i+1].indexOf('A: ')===0){var a=ls[i+1],mx=[];while(ls[i+2]!=null&&ls[i+2].indexOf('   ')===0){var cl=ls[i+2].slice(3);if(cl.indexOf('+ ')===0)mx.push(cl.slice(2));else a+='\n'+cl;i++}
+                out.push('<div class="qa-card saved"><div class="qa-q">'+self.esc(l.slice(3))+'</div><div class="qa-a'+(/^A: \(not answered\)|^A: Not done/.test(a)?' miss':'')+'">'+self.qaAnsHtml(a.slice(3))+'</div>'+(mx.length?'<div class="qa-more-v">'+self.esc(mx.join('\n'))+'</div>':'')+'</div>');i++;continue}
             if(l.indexOf('Q: ')===0){out.push('<div class="tkn-q">'+self.esc(l.slice(3))+'</div>');continue}
             if(l.indexOf('A: ')===0){out.push('<div class="tkn-a">'+self.qaAnsHtml(l.slice(3))+'</div>');continue}
             if(l.indexOf('CRITICAL:')===0){out.push('<div class="tkn-crit">'+e+'</div>');continue}
