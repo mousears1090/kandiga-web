@@ -872,6 +872,16 @@
         .qa-opts button{font:inherit;font-size:13px;font-weight:700;padding:4px 13px;border:1px solid var(--tk-bd);border-radius:999px;background:var(--bg-1);color:var(--t1);cursor:pointer}
         .qa-opts button:hover,.qa-opts button.on{background:var(--tk);color:#fff;border-color:var(--tk)}
         .qa-card.qa-flag{border-left-color:var(--red)}
+        .qa-a.qa-ctl{display:flex;flex-direction:column;gap:6px;padding-top:5px;white-space:normal}#noteInput .qa-a.qa-ctl{cursor:default}#noteInput .qa-a.qa-ctl:hover{background:none}
+        .qa-btns{display:flex;flex-wrap:wrap;gap:6px}
+        .qa-b{font:inherit;font-size:13px;font-weight:700;padding:5px 15px;border:1px solid var(--tk-bd);border-radius:999px;background:var(--bg-1);color:var(--t1);cursor:pointer}
+        .qa-b:hover{border-color:var(--tk)}.qa-b.on{background:var(--tk);border-color:var(--tk);color:#fff}
+        .qa-ctl input,.qa-ctl select{font:inherit;font-size:14px;padding:6px 9px;border:1px solid var(--tk-bd);border-radius:8px;background:var(--bg-1);color:var(--t1);user-select:text;-webkit-user-select:text;outline:none;min-width:0}
+        .qa-ctl input:focus,.qa-ctl select:focus{border-color:var(--tk);box-shadow:0 0 0 3px var(--tk-bg)}
+        .qa-ctl .qa-num{width:160px}.qa-ctl .qa-sel{max-width:320px}.qa-ctl .qa-date{width:180px}
+        .qa-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+        .qa-f{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--t2)}
+        .qa-reads{font-size:12.5px;color:var(--t3);font-style:italic}
         .qa-card.qa-crit{border-color:var(--red);border-left-color:var(--red);background:rgba(220,38,38,.08)}.qa-card.qa-crit .qa-q{color:var(--red)}
         .at-menu{position:fixed;z-index:5000;display:none;min-width:260px;max-width:420px;max-height:300px;overflow:auto;background:var(--bg-1);border:1px solid var(--bd);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:4px}
         .at-head{font-size:11px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;padding:6px 10px 4px}
@@ -2472,16 +2482,54 @@ var App={
         walk(el);return out.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()},
     qaAnsHtml:function(a){var self=this;return String(a==null?'':a).split('\n').map(function(l){var m=/^([^:\n]{1,40}):(\s.*|)$/.exec(l);
             if(m&&/[A-Za-z]/.test(m[1])&&!/\d$/.test(m[1].trim()))return '<b class="qa-lbl">'+self.esc(m[1])+':</b>'+self.esc(m[2]);return self.esc(l)}).join('\n')},
-    noteEdCard:function(q,a,key,at){var e=this.esc;
+    noteEdCard:function(q,a,key,at){var e=this.esc,it=this.noteCardItem(key,at),ctl=this.noteIsCtl(it);
         return '<div class="qa-card" contenteditable="false" data-q="'+e(q)+'" data-a="'+e(a)+'"'+(key?' data-key="'+e(key)+'"':'')+(at?' data-at="'+e(at)+'"':'')+'>'
-            +'<div class="qa-q" title="Click to edit" onmousedown="event.preventDefault()" onclick="App.noteEdEditCard(this,\'q\')">'+e(q)+'</div><div class="qa-a'+(a==='(not answered)'?' miss':'')+'" title="Click to type" onmousedown="event.preventDefault()" onclick="App.noteEdEditCard(this,\'a\')">'+this.qaAnsHtml(a)+'</div>'
+            +'<div class="qa-q" title="Click to edit" onmousedown="event.preventDefault()" onclick="App.noteEdEditCard(this,\'q\')">'+e(q)+'</div>'
+            +(ctl?'<div class="qa-a qa-ctl">'+this.noteCtlHtml(it,a)+'</div>'
+                :'<div class="qa-a'+(a==='(not answered)'?' miss':'')+'" title="Click to type" onmousedown="event.preventDefault()" onclick="App.noteEdEditCard(this,\'a\')">'+this.qaAnsHtml(a)+'</div>')
             +'<button type="button" class="qa-x" title="Remove from note" onmousedown="event.preventDefault()" onclick="App.noteEdRemove(this)">&times;</button></div>'},
+    /* which assessment question a card is (from @ or from the Assessments tab) */
+    noteCardItem:function(key,at){if(at){var f=this.noteAtFind(at);return (f&&f.it)||null}
+        if(key){var m=this.notesMember();if(!m)return null;return this.tkAllItems(this.tkPlan(m)).find(function(x){return x.key===key})||null}return null},
+    noteIsCtl:function(it){var t=it&&(it.type||'check');return !!it&&t!=='text'&&t!=='longtext'},
+    noteIso:function(v){v=String(v||'').trim();var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v);if(m)return m[3]+'-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2);return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:''},
+    noteReadsHtml:function(it,v){if(!it||!it.summary||!v)return '';return '<div class="qa-reads">'+this.esc(String(it.summary).replace(/\{answer\}/gi,String(v).replace(/\n/g,'; ')))+'</div>'},
+    noteCtlHtml:function(it,a){var e=this.esc,self=this,t=it.type||'check',v=(a==null||a==='(not answered)')?'':String(a),h='',ch=this.tkBChoices(t,it.options);
+        if(t==='dropdown')h='<select class="qa-sel" onchange="App.noteCtl(this)"><option value="">Choose...</option>'+(it.options||[]).map(function(o){return '<option'+(o.toLowerCase()===v.toLowerCase()?' selected':'')+'>'+e(o)+'</option>'}).join('')+'</select>';
+        else if(ch)h='<div class="qa-btns">'+ch.map(function(o){return '<button type="button" class="qa-b'+(o.toLowerCase()===v.toLowerCase()?' on':'')+'" data-v="'+e(o)+'" onclick="App.noteCtl(this)">'+e(o)+'</button>'}).join('')+'</div>';
+        else if(t==='number')h='<input type="number" step="any" class="qa-num" placeholder="Number" value="'+e(isNaN(parseFloat(v))?'':v)+'" onchange="App.noteCtl(this)" onkeydown="App.noteCtlKey(event,this)">';
+        else if(t==='date')h='<input type="date" class="qa-date" value="'+this.noteIso(v)+'" onchange="App.noteCtl(this)">';
+        else if(t==='group'){var map={};v.split('\n').forEach(function(l){var m=/^([^:]+):\s?(.*)$/.exec(l.trim());if(m)map[m[1].trim()]=m[2]});
+            h='<div class="qa-fields">'+(it.fields||[]).map(function(f){var fv=map[f.label]||'',inp;
+                if(f.type==='dropdown')inp='<select data-f="'+e(f.label)+'" onchange="App.noteCtl(this)"><option value="">Choose...</option>'+(f.options||[]).map(function(o){return '<option'+(o.toLowerCase()===fv.toLowerCase()?' selected':'')+'>'+e(o)+'</option>'}).join('')+'</select>';
+                else if(f.type==='date')inp='<input type="date" data-f="'+e(f.label)+'" data-t="date" value="'+self.noteIso(fv)+'" onchange="App.noteCtl(this)">';
+                else inp='<input type="'+(f.type==='number'?'number':'text')+'" step="any" data-f="'+e(f.label)+'" value="'+e(fv)+'" onchange="App.noteCtl(this)" onkeydown="App.noteCtlKey(event,this)">';
+                return '<label class="qa-f"><span>'+e(f.label)+'</span>'+inp+'</label>'}).join('')+'</div>'}
+        return h+this.noteReadsHtml(it,v)},
+    noteCtlKey:function(e,el){if(e.key==='Enter'){e.preventDefault();el.blur()}e.stopPropagation()},
+    /* a button, box or dropdown in a note card was used: the card's answer is rewritten at once */
+    noteCtl:function(el){var c=el.closest('.qa-card');if(!c)return;var key=c.getAttribute('data-key'),at=c.getAttribute('data-at'),it=this.noteCardItem(key,at);if(!it)return;
+        var t=it.type||'check',v,raw,self=this;
+        if(el.tagName==='BUTTON'){v=el.getAttribute('data-v');if((c.getAttribute('data-a')||'').toLowerCase()===v.toLowerCase())v='';raw=t==='check'?(v==='Done'):v}
+        else if(t==='group'){var o={},lines=[];[].forEach.call(c.querySelectorAll('[data-f]'),function(x){var fv=String(x.value||'').trim();if(!fv)return;var lb=x.getAttribute('data-f');o[lb]=fv;lines.push(lb+': '+(x.getAttribute('data-t')==='date'?self.tkDate(fv):fv))});v=lines.join('\n');raw=Object.keys(o).length?o:''}
+        else if(t==='date'){raw=el.value;v=el.value?this.tkDate(el.value):''}
+        else{v=String(el.value||'').trim();raw=v}
+        var a=v||'(not answered)';c.setAttribute('data-a',a);
+        if(el.tagName==='BUTTON'||el.tagName==='SELECT'&&t!=='group')c.querySelector('.qa-a').innerHTML=this.noteCtlHtml(it,a);
+        else{var r=c.querySelector('.qa-reads'),rh=this.noteReadsHtml(it,v);if(r)r.outerHTML=rh;else if(rh)c.querySelector('.qa-a').insertAdjacentHTML('beforeend',rh)}
+        if(at)this.noteAtFollow(c,v);else if(key)this.tkSetAnswer(key,raw);
+        var ne=document.getElementById('noteInput');if(ne&&ne._sync)ne._sync()},
+    noteAnsSet:function(c,a){c.setAttribute('data-a',a);var ad=c.querySelector('.qa-a'),it=this.noteCardItem(c.getAttribute('data-key'),c.getAttribute('data-at'));if(!ad)return;
+        if(this.noteIsCtl(it)){ad.className='qa-a qa-ctl';ad.removeAttribute('onclick');ad.removeAttribute('onmousedown');ad.removeAttribute('title');ad.innerHTML=this.noteCtlHtml(it,a)}
+        else{ad.className='qa-a'+(a==='(not answered)'?' miss':'');ad.setAttribute('onclick',"App.noteEdEditCard(this,'a')");ad.setAttribute('onmousedown','event.preventDefault()');ad.innerHTML=this.qaAnsHtml(a)}},
+    noteEdFocusCard:function(n){if(!n)return;var f=n.querySelector('.qa-ctl button.on,.qa-ctl button,.qa-ctl input,.qa-ctl select');
+        if(f){f.focus();if(n.scrollIntoView)n.scrollIntoView({block:'nearest'});return}this.noteEdEditCard(n.querySelector('.qa-a'),'a')},
     noteEdSet:function(el,v){var ls=String(v||'').split('\n'),h='',self=this;
         for(var i=0;i<ls.length;i++){var l=ls[i];
             if(l.indexOf('Q: ')===0&&ls[i+1]!=null&&ls[i+1].indexOf('A: ')===0){var ea=ls[i+1].slice(3);i++;while(ls[i+1]!=null&&ls[i+1].indexOf('   ')===0){ea+='\n'+ls[i+1].slice(3);i++}h+=self.noteEdCard(l.slice(3),ea)+'<br>';continue}
             h+=self.esc(l)+(i<ls.length-1?'<br>':'')}
         el.innerHTML=h;this._noteRange=null;if(el._sync)el._sync()},
-    noteEdEditCard:function(div,which){var c=div.closest('.qa-card');if(!c||c.classList.contains('editing'))return;var self=this,cur=c.getAttribute('data-a')||'';
+    noteEdEditCard:function(div,which){var c=div.closest('.qa-card');if(!c||c.classList.contains('editing'))return;if(which==='a'&&c.querySelector('.qa-a.qa-ctl'))return;var self=this,cur=c.getAttribute('data-a')||'';
         if(/^\(not answered\)$|^Not done$/.test(cur))cur='';
         var f=this.noteAtFind(c.getAttribute('data-at')),it=f&&f.it,ch=it?this.tkBChoices(it.type||'check',it.options):null;
         if(it&&!cur&&it.type==='group'&&it.fields)cur=it.fields.map(function(x){return x.label+': '}).join('\n');
@@ -2506,11 +2554,11 @@ var App={
             e.stopPropagation()});
             x.addEventListener('blur',function(){setTimeout(function(){if(c.contains(document.activeElement))return;self.noteEdCardDone(c)},0)})})},
     noteEdNext:function(c,dir){var el=document.getElementById('noteInput');if(!el)return;var cs=[].slice.call(el.querySelectorAll('.qa-card:not(.qa-crit)')),n=cs[cs.indexOf(c)+dir],self=this;
-        if(n)setTimeout(function(){self.noteEdEditCard(n.querySelector('.qa-a'),'a');if(n.scrollIntoView)n.scrollIntoView({block:'nearest'})},0)},
+        if(n)setTimeout(function(){self.noteEdFocusCard(n)},0)},
     noteEdCardDone:function(c){if(!c||!c.classList||!c.classList.contains('editing'))return;var qi=c.querySelector('input.qa-edit-q'),ta=c.querySelector('textarea.qa-edit');
         var v=ta?ta.value.replace(/\s+$/,'').replace(/^\s+/,''):'',q=qi?qi.value.trim():'';if(!q)q=c.getAttribute('data-q')||'Note';
-        c.setAttribute('data-q',q);c.setAttribute('data-a',v||'(not answered)');c.removeAttribute('data-key');c.classList.remove('editing');c.classList.add('edited');
-        var qd=c.querySelector('.qa-q'),ad=c.querySelector('.qa-a');qd.textContent=q;ad.innerHTML=this.qaAnsHtml(v||'(not answered)');ad.classList.toggle('miss',!v);
+        var keepIt=this.noteIsCtl(this.noteCardItem(c.getAttribute('data-key'),c.getAttribute('data-at')));c.setAttribute('data-q',q);c.setAttribute('data-a',v||'(not answered)');if(!keepIt)c.removeAttribute('data-key');c.classList.remove('editing');c.classList.add('edited');
+        var qd=c.querySelector('.qa-q');qd.textContent=q;this.noteAnsSet(c,v||'(not answered)');
         if(c.getAttribute('data-at'))this.noteAtFollow(c,v);
         var el=document.getElementById('noteInput');if(el&&el._sync)el._sync()},
     noteEdRemove:function(btn){var c=btn.closest('.qa-card');if(!c)return;var n=c.nextSibling;if(n&&n.nodeName==='BR')n.remove();c.remove();
@@ -2569,7 +2617,7 @@ var App={
         var r=document.createRange();r.setStart(n,hs+head.length);r.collapse(true);var s=window.getSelection();s.removeAllRanges();s.addRange(r);this._noteRange=r.cloneRange();
         var items=this.noteAtItems(x.a,x.ph).filter(function(it){return !it.if});
         var cards=this.noteEdInsert(items.map(function(it){return {q:it.q,a:'(not answered)',at:x.a.id+'|'+x.ph+'|'+it.key}}))||[];
-        if(cards[0])this.noteEdEditCard(cards[0].querySelector('.qa-a'),'a')},
+        if(cards[0])this.noteEdFocusCard(cards[0])},
     noteAtVal:function(it,v){v=String(v||'').trim();if(!v||v==='(not answered)')return (it.type||'check')==='check'?false:'';
         if((it.type||'check')==='check')return /^(done|yes|y|x|checked|true)$/i.test(v);return v},
     /* after a card from @ is answered: add the questions that follow from that answer, and its critical alert */
@@ -2600,7 +2648,7 @@ var App={
     noteEdRefresh:function(){var el=document.getElementById('noteInput'),m=this.notesMember();if(!el||!m)return;var self=this,cards=el.querySelectorAll('.qa-card[data-key]');if(!cards.length)return;
         var all=this.tkAllItems(this.tkPlan(m));
         cards.forEach(function(c){var it=all.find(function(x){return x.key===c.getAttribute('data-key')});if(!it||c.classList.contains('editing'))return;var a=self.tkQA(m,it).a;
-            c.setAttribute('data-a',a);var d=c.querySelector('.qa-a');if(d){d.innerHTML=self.qaAnsHtml(a);d.classList.toggle('miss',a==='(not answered)')}})},
+            if(c.contains(document.activeElement))return;self.noteAnsSet(c,a)})},
     /* ===== NOTE CRUD (auto-saves to CSV) ===== */
     editingNoteId:null,
     saveOrAddNote:function(){
