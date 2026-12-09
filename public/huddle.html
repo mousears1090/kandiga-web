@@ -682,6 +682,9 @@
         .side-tab{white-space:nowrap;min-width:0}@media(max-width:1400px){.side-tab{font-size:12.5px;padding:8px 6px;gap:5px}}
         .side-count{font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:var(--bg-3);color:var(--t2)}
         #historyPane .notes-list{padding:14px 16px}
+        #historyPane .note-card,#historyPane .note-card.note-tuckin{max-height:none}
+        #historyPane .note-card .note-text-wrap{overflow-y:auto;min-height:0}
+        #historyPane .note-card .note-head,#historyPane .note-card .tkn-foot,#historyPane .note-card .tkn-sum{flex-shrink:0}
         @media(max-width:1100px){.notes-modal-wrap{flex-direction:column;height:auto;max-height:96vh;overflow:auto}
             .modal-notes{height:80vh}.side-panel{width:100%;height:auto;min-height:360px}}
         /* today: cards */
@@ -3504,7 +3507,7 @@ var App={
         this.writeMemberCSV();this.afterTuckChange()},
     tuckQuickDate:function(n){this.tuckFieldChanged('date',this.isoAddDays(this.pacificNowInput().slice(0,10),n))},
     /* right side of the chart: Tuck-in (job aid) | Quick Reference */
-    setSideTab:function(t){this._sideTab=t;this._tkEditing=false;this.renderSidePanel();if(t==='history')return;this._noteAs=t==='tuck'?'tuck':'type';this.renderNoteAs()},
+    setSideTab:function(t){this._sideTab=t;this._tkEditing=false;this.renderSidePanel();if(t==='history'){this.fitHistory(true);return}this._noteAs=t==='tuck'?'tuck':'type';this.renderNoteAs()},
     renderSidePanel:function(){var m=this.notesMember();var tabs=document.getElementById('sideTabs');if(!tabs)return;
         var t=this._sideTab||'history',due=m&&this.tuckIsThisWeek(m);
         var nh=m?this.getNotesFor(m.id).length:0;
@@ -4716,12 +4719,25 @@ var App={
         document.getElementById('calDayModal').classList.remove('open');
         this.showNotesModal(id);
     },
+    /* History: two notes fill the panel's height; a short note gives its spare room to the long one next to it */
+    fitHistory:function(force){var el=document.getElementById('notesList'),self=this;if(!el)return;
+        if(!this._histRO&&window.ResizeObserver){this._histRO=new ResizeObserver(function(){self.fitHistory()});this._histRO.observe(el)}
+        var cs=getComputedStyle(el),H=el.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-10;
+        if(!force&&Math.abs(H-(this._histH||0))<2)return;this._histH=H;
+        var cards=[].slice.call(el.querySelectorAll('.note-card'));if(!cards.length)return;
+        cards.forEach(function(c){c.style.maxHeight=''});if(H<120)return;
+        var nat=cards.map(function(c){return c.offsetHeight}),half=H/2,cap=[];
+        for(var i=0;i<cards.length;i+=2){var na=nat[i],nb=i+1<cards.length?nat[i+1]:null;
+            if(nb===null){cap[i]=H;continue}
+            if(na+nb<=H)continue;
+            if(nb<half)cap[i]=H-nb;else if(na<half)cap[i+1]=H-na;else{cap[i]=half;cap[i+1]=half}}
+        cards.forEach(function(c,i){if(cap[i])c.style.maxHeight=Math.floor(cap[i])+'px'})},
     renderNotesList:function(){
         var hb=document.getElementById('sideTabHist');if(hb){var nh=this.getNotesFor(this.notesForId).length;hb.innerHTML='History'+(nh?' <span class="side-count">'+nh+'</span>':'')}
         var list=this.getNotesFor(this.notesForId),self=this;
         var el=document.getElementById('notesList');
         if(!list.length){el.innerHTML='<div class="notes-empty">No notes yet.<br>Write one on the left.</div>';return}
-        el.innerHTML=list.map(function(n){var isCall=n.kind==='call',isTk=n.kind==='tuckin',ctf=(!isTk&&n.ctype)?self.noteTypeFamily(n.ctype):'';return '<div class="note-card'+(isCall?' note-call':'')+(isTk?' note-tuckin':'')+(ctf?' note-ct ct-'+ctf:'')+'" id="nc-'+n.id+'"><div class="note-head"><span class="note-time">'+self.fmtTime(n.ts)+(isCall?'<span class="note-call-badge">'+App.icon('phone')+(n.talk?App.fmtTalk(n.talk):'Call')+'</span>':'')+(isTk?'<span class="note-tk-badge">Tuck-in</span>':'')+(isTk?'':self.noteTypeTag(n))+'</span><div>'+(isTk?'<button class="note-edit" onclick="App.copyNote(\''+n.id+'\')" title="Copy">&#10697;</button> ':'')+'<button class="note-edit" onclick="App.'+(isCall?'editCall':'editNote')+'(\''+n.id+'\')" title="Edit">&#9998;</button> <button class="note-del" onclick="App.deleteNote(\''+n.id+'\')" title="Delete">&times;</button></div></div><div class="note-text-wrap"><div class="note-text">'+(isTk?self.tkNoteHtml(n.note):(/^Q: .*\nA: /m.test(n.note)?self.tkNoteHtml(n.note,true):self.esc(n.note)))+'</div></div>'+(isTk&&n.data?self.tkNoteFoot(n):'')+'</div>'}).join('');
+        el.innerHTML=list.map(function(n){var isCall=n.kind==='call',isTk=n.kind==='tuckin',ctf=(!isTk&&n.ctype)?self.noteTypeFamily(n.ctype):'';return '<div class="note-card'+(isCall?' note-call':'')+(isTk?' note-tuckin':'')+(ctf?' note-ct ct-'+ctf:'')+'" id="nc-'+n.id+'"><div class="note-head"><span class="note-time">'+self.fmtTime(n.ts)+(isCall?'<span class="note-call-badge">'+App.icon('phone')+(n.talk?App.fmtTalk(n.talk):'Call')+'</span>':'')+(isTk?'<span class="note-tk-badge">Tuck-in</span>':'')+(isTk?'':self.noteTypeTag(n))+'</span><div>'+(isTk?'<button class="note-edit" onclick="App.copyNote(\''+n.id+'\')" title="Copy">&#10697;</button> ':'')+'<button class="note-edit" onclick="App.'+(isCall?'editCall':'editNote')+'(\''+n.id+'\')" title="Edit">&#9998;</button> <button class="note-del" onclick="App.deleteNote(\''+n.id+'\')" title="Delete">&times;</button></div></div><div class="note-text-wrap"><div class="note-text">'+(isTk?self.tkNoteHtml(n.note):(/^Q: .*\nA: /m.test(n.note)?self.tkNoteHtml(n.note,true):self.esc(n.note)))+'</div></div>'+(isTk&&n.data?self.tkNoteFoot(n):'')+'</div>'}).join('');this.fitHistory(true);
     },
     showDeleteModal:function(id){this.delId=id;var m=this.members.find(function(x){return x.id===id});document.getElementById('delName').textContent=m?m.name:'this member';document.getElementById('deleteModal').classList.add('open');this.lockScroll()},
     hideDeleteModal:function(){document.getElementById('deleteModal').classList.remove('open');this.unlockScroll();this.delId=null},
