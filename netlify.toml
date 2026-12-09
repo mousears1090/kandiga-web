@@ -5,6 +5,13 @@
 [build.environment]
   NODE_VERSION = "20"
 
+# SITE OFFLINE (owner asked 2026-12-07). Remove this block to bring the site back.
+[[redirects]]
+  from = "/*"
+  to = "/offline.html"
+  status = 503
+  force = true
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
