@@ -1413,7 +1413,7 @@
 <!-- TUCK-IN ASSESSMENTS EDITOR -->
 <div class="mo mo-top" id="tkEditModal" onclick="if(event.target===this)App.hideTkEditor()">
     <div class="modal" style="display:flex;flex-direction:column;height:90vh">
-        <div class="mh"><h2>Tuck-in assessments</h2><div style="display:flex;gap:8px;align-items:center">
+        <div class="mh"><h2>Assessments</h2><div style="display:flex;gap:8px;align-items:center">
             <button class="btn btn-sm" onclick="App.showTkPrompt()" title="Prompt to make an assessment with Copilot">&#9432; Copilot prompt</button>
             <button class="mx" onclick="App.hideTkEditor()">&times;</button></div></div>
         <div class="mb tk-ed">
@@ -2551,7 +2551,7 @@ var App={
         this._at={node:n,end:o,start:o-mm[2].length-1,q:mm[2],list:list,i:prev&&prev.q===mm[2]?Math.min(prev.i,Math.max(0,list.length-1)):0};this.noteAtDraw()},
     noteAtDraw:function(){var at=this._at;if(!at)return;var m=document.getElementById('noteAtMenu'),e=this.esc;
         if(!m){m=document.createElement('div');m.id='noteAtMenu';m.className='at-menu';document.body.appendChild(m)}
-        if(!this.tkAssessments().length)m.innerHTML='<div class="at-empty">No question sets yet. Make one in the Tuck-in assessments editor and give it a shortcut, then type it here.</div>';
+        if(!this.tkAssessments().length)m.innerHTML='<div class="at-empty">No question sets yet. Make one in the Assessments editor and give it a shortcut, then type it here.</div>';
         else if(!at.list.length)m.innerHTML='<div class="at-empty">No assessment matches @'+e(at.q)+'</div>';
         else m.innerHTML='<div class="at-head">Add questions to the note</div>'+at.list.map(function(x,i){
             return '<div class="at-item'+(i===at.i?' on':'')+'" onmousedown="event.preventDefault()" onclick="App.noteAtPick('+i+')"><b>'+e(x.a.name)+(x.a.shortcut?' <span style="font-weight:600;color:var(--tk)">@'+e(x.a.shortcut)+'</span>':'')+'</b><span>'+(x.ph==='initial'?'Initial call':'Follow-up call')+' &middot; '+x.n+' question'+(x.n===1?'':'s')+'</span></div>'}).join('');
@@ -3580,7 +3580,7 @@ var App={
         tabs.innerHTML='<button id="sideTabHist" class="side-tab'+(t==='history'?' on':'')+'" onclick="App.setSideTab(\'history\')">History'+(nh?' <span class="side-count">'+nh+'</span>':'')+'</button>'
             +'<button class="side-tab tk'+(t==='tuck'?' on':'')+'" onclick="App.setSideTab(\'tuck\')">'
             +'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'
-            +'Tuck-in Job Aid'+(due?'<span class="dot" title="Tuck-in this week"></span>':'')+'</button>'
+            +'Assessments'+(due?'<span class="dot" title="Tuck-in this week"></span>':'')+'</button>'
             +'<button class="side-tab'+(t==='hints'?' on':'')+'" onclick="App.setSideTab(\'hints\')">Quick Reference</button>';
         document.getElementById('tuckPane').style.display=t==='tuck'?'':'none';
         document.getElementById('hintsPane').style.display=t==='hints'?'':'none';
